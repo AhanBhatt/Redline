@@ -16,13 +16,19 @@ BUILD = sha(b"".join(f.read_bytes() for f in sorted(Path(__file__).parent.glob("
 
 
 def config(mode, manual="", evidence=""):
+    live = mode in ("hybrid", "ollama") and not manual
     return {
         "mode": mode,
         "manual": manual,
         "evidence": evidence,
         "build": BUILD,
         "kernel": os.getenv("REDLINE_KERNEL", "analytic"),
-        "model": os.getenv("REDLINE_MODEL", "") if mode in ("hybrid", "ollama") else None,
+        "model": os.getenv("REDLINE_MODEL", "") if live else None,
+        "server_hash": sha(os.getenv("REDLINE_OLLAMA", "http://127.0.0.1:11434").encode())
+        if live
+        else None,
+        "cpu": os.getenv("REDLINE_CPU", "0") if live else None,
+        "timeout": os.getenv("REDLINE_TIMEOUT", "120") if live else None,
     }
 
 
@@ -69,13 +75,13 @@ def analyze(store, run, stop=lambda: False):
             "findings": [],
             "draft": "",
         }
-    if manual:
-        # A human paraphrase is additional evidence, never clearance on its own.
-        if result["decision"] == "PASS":
-            result.update(
-                decision="REVIEW",
-                reason="Manual interpretation matches. Obtain a revised written request before approval.",
-            )
+    # A paraphrase cannot independently establish clearance.
+    if manual and result["decision"] == "PASS":
+        result.update(
+            decision="REVIEW",
+            reason="Manual interpretation matches. Obtain a revised written request before approval.",
+            draft="Please confirm this interpretation in a revised written request.\n\n" + manual,
+        )
     return {**measurements, **result, "interpret_ms": round((time.monotonic() - start) * 1000)}
 
 
@@ -127,7 +133,7 @@ class Service:
                 store.run(rid),
                 lambda: self.stop.is_set() or store.run(rid)["state"] != "running",
             )
-            state = "done" if "intent" in result else "failed"
+            state = "done" if "interpret_ms" in result else "failed"
         except Exception as exc:
             reason = (
                 str(exc)

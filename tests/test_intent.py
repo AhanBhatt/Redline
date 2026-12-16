@@ -84,6 +84,13 @@ def test_uncertain_and_contradictory_notes_cannot_pass(note):
     assert review(note, {"H1": {"diameter_mm": 14}})["decision"] == "CLARIFY"
 
 
+def test_prohibition_requires_a_consistent_explicit_target():
+    note = "Do not increase H2 to 15 mm. Leave geometry unchanged."
+    assert review(note, {"H2": {"diameter_mm": 15}})["decision"] == "HOLD"
+    assert review(note)["decision"] == "PASS"
+    assert review("Do not set H2 to 10 mm. No changes.")["decision"] == "CLARIFY"
+
+
 def test_tolerances_apply_only_to_the_requested_dimension():
     note = "Set H1 to 12 ±0.2 mm."
     assert review(note, {"H1": {"diameter_mm": 12.2}})["decision"] == "PASS"

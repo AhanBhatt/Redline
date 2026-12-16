@@ -139,7 +139,8 @@ class Store:
                 and last["config_hash"] == key
                 and (
                     last["state"] in ("running", "queued")
-                    or (not retry and last["state"] == "done")
+                    # Live model tags are mutable. Reopen a saved run explicitly for replay.
+                    or (not retry and not config.get("server_hash") and last["state"] == "done")
                 )
             ):
                 return last["id"]

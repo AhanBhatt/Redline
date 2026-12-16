@@ -1,5 +1,8 @@
+import hashlib
+import json
 from collections import Counter
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -8,6 +11,33 @@ from eval.compare import changed, workload
 from eval.run import benchmark, observation
 from eval.score import score, timing
 from eval.suites import Gold, load_jsonl, standard, stress
+
+
+@pytest.mark.parametrize("suite,count", [("dev", 4), ("validation", 5), ("stress", 2)])
+def test_archived_scores_match_ordered_step_inputs(suite, count):
+    samples, keys = stress() if suite == "stress" else standard(suite)
+    checks = []
+    for case in samples:
+        digest = hashlib.sha256()
+        for field in (*case.export(make_step), case.note.encode("utf-8")):
+            digest.update(len(field).to_bytes(8, "big"))
+            digest.update(field)
+        checks.append((case.uid, digest.hexdigest()))
+    reports = sorted((Path(__file__).resolve().parents[1] / "reports").glob(f"{suite}-*.json"))
+    assert len(reports) == count
+    sources = set()
+    for path in reports:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        sources.add(report["settings"]["source_sha256"])
+        rows = report["predictions"]
+        assert [(r["id"], r["input_sha256"]) for r in rows] == checks
+        assert (
+            report["summary"]["inputs_sha256"]
+            == hashlib.sha256(b"".join(bytes.fromhex(digest) for _, digest in checks)).hexdigest()
+        )
+        for name, value in score(keys, rows).items():
+            assert report["summary"][name] == value
+    assert len(sources) == 1
 
 
 def test_suite_boundaries():

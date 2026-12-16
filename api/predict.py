@@ -180,10 +180,16 @@ def _rules(note, inventory):
     constraints = []
     unchanged = False
     mounts_fixed = False
+    prohibited = []
     for clause in _clauses(note):
         text = _clean(clause)
         if re.fullmatch(UNCHANGED, text):
             unchanged = True
+            continue
+        if text.startswith("do not ") and (m := DIAMETER.fullmatch(text[7:])):
+            # A ban alone supplies no target. It may reinforce an explicit
+            # instruction to retain the entire part if the two are consistent.
+            prohibited.append(_diameter(m, clause, inventory))
             continue
         if m := re.fullmatch(r"all (five|\d+) diameters stay as supplied", text):
             count = 5 if m[1] == "five" else int(m[1])
@@ -248,6 +254,14 @@ def _rules(note, inventory):
             raise Unclear(
                 "Specify each hole and a final diameter in mm, or an explicit instruction to leave all holes unchanged."
             )
+    if prohibited and (
+        not unchanged
+        or any(
+            abs(e.target_mm - inventory[e.id].diameter_mm) <= (e.tolerance_mm or EPS)
+            for e in prohibited
+        )
+    ):
+        raise Unclear("Confirm the intended final dimensions and check the prohibited sizes.")
     if not edits:
         if unchanged:
             return [], note

@@ -105,7 +105,7 @@ def create_app(root=None):
             data = await request.json()
             if not isinstance(data, dict):
                 raise ValueError("Supply a fixture name or two STEP files.")
-            return ingest(store, *example(data.get("fixture")))
+            return ingest(store, *example(data.get("fixture")), sample=True)
         async with request.form(max_files=2, max_fields=3) as fields:
             meta = Case.model_validate({k: fields.get(k) for k in ("project", "revision", "note")})
             parts = []

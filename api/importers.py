@@ -26,7 +26,7 @@ class Manifest(Header):
     sha256: dict[str, str]
 
 
-def ingest(store, meta, a, b):
+def ingest(store, meta, a, b, *, sample=False):
     for label, data in zip(FILES, (a, b)):
         if not 1 <= len(data) <= LIMIT:
             raise ValueError(f"{label} must be between 1 byte and 8 MiB")
@@ -34,7 +34,9 @@ def ingest(store, meta, a, b):
             b"END-ISO-10303-21;"
         ):
             raise ValueError(f"{label} is incomplete. Export a Part 21 STEP file.")
-    return store.ingest(meta.project, meta.revision, meta.note, a, b)
+    # A slash is excluded by Header, so examples cannot supersede user projects.
+    project = "Sample/" + meta.project if sample else meta.project
+    return store.ingest(project, meta.revision, meta.note, a, b)
 
 
 def read_bundle(store, folder: Path):
@@ -94,7 +96,7 @@ def example(key):
         note = "Set the center bore to 40 mm only."
     if key == "unclear":
         note = "Make the center bore a bit wider."
-        project = "MP-104 · Query".replace(" · ", " ")
+        project = "MP-104 Query"
 
     def build(revised):
         holes = []

@@ -4,7 +4,6 @@ import {clearScene,showScene,target} from './scene.js'
 for(const node of document.querySelectorAll('i[data-icon]'))node.outerHTML=icon(node.getAttribute('data-icon'))
 const dialog=$('modal')
 const names={B:'As received',C:'Corrected',unclear:'Unclear request',flange:'Circular flange'}
-const labels={PASS:'Pass',HOLD:'Hold',CLARIFY:'Clarify',REVIEW:'Review'}
 const verbs={HOLD:'Draft correction',PASS:'Review & sign off',CLARIFY:'Request clarification',REVIEW:'Record review'}
 const kinds={extra:'Unrequested',matched:'As requested',wrong:'Wrong value',missing:'Missing',unclear:'Unclear'}
 const modes={rules:'Offline rules',hybrid:'Rules + local AI',ollama:'Local AI',regex:'Regex baseline'}
@@ -55,10 +54,10 @@ function button(label,id,kind='line'){
 function state(decision){
   return `<span class="state ${decision}"><i></i>${esc(decision)}</span>`
 }
-const exampleName=c=>c.project==='MP-104'?'Motor mount':c.project==='MP-104 Query'?'Motor mount':c.project==='FL-220'?'Circular flange':c.project
+const exampleName=c=>c.project.startsWith('Sample/MP-104')?'Motor mount':c.project==='Sample/FL-220'?'Circular flange':c.project
 function identify(c){
   $('part').innerHTML=esc(exampleName(c))+' '+icon('down',19)
-  $('meta').innerHTML=`<span>${esc(c.project)}</span><span>REV A → ${esc(c.revision)}</span><span>STEP · mm</span>`
+  $('meta').innerHTML=`<span>${esc(c.project.replace(/^Sample\//,''))}</span><span>REV A → ${esc(c.revision)}</span><span>STEP · mm</span>`
   $('rev').textContent=c.revision
   document.title=c.project+' · '+c.revision+' — Redline'
 }
@@ -140,11 +139,11 @@ function renderRail(replay=false){
   const history=c.state!=='current'||!row.latest
   const last=row.reviews.at(-1)
   const provider=config.manual?'Manual entry':r.intent?modes[r.intent.provider]||r.intent.provider:'Analysis blocked'
-  const demo=['MP-104','MP-104 Query','FL-220'].includes(c.project)
+  const demo=c.project.startsWith('Sample/')
   $('rail').innerHTML=`
     <div class="row"><h2>Review summary</h2>${state(d)}</div>
     <p class="summary">${esc(r.reason)}</p>
-    ${demo?`<button id="switch" class="row line">${icon('cube')}<b>Rev ${esc(c.revision)}</b>${c.project==='MP-104'?names[c.revision]||'Supplier file':c.project==='FL-220'?names.flange:names.unclear}<small>Sample</small>${icon('down')}</button>`:''}
+    ${demo?`<button id="switch" class="row line">${icon('cube')}<b>Rev ${esc(c.revision)}</b>${c.project==='Sample/MP-104'?names[c.revision]||'Supplier file':c.project==='Sample/FL-220'?names.flange:names.unclear}<small>Sample</small>${icon('down')}</button>`:''}
     <section><div class="row"><h3>Change request</h3><button class="method" id="method" title="Interpretation settings">${icon('sliders',14)}${esc(provider)}</button></div>
     <p id="quote"></p>${config.manual?`<p>Manual entry · ${esc(config.manual)}</p>`:''}</section>
     <section><div class="row"><h3>Findings <span class="count">${findings.length}</span></h3><button class="textButton" id="evidence">Evidence ${icon('right',14)}</button></div>
@@ -157,7 +156,17 @@ function renderRail(replay=false){
     <button class="primary ${d==='PASS'?'approve':''}" id="draft">${icon(d==='PASS'?'check':'edit',18)}${history?'View draft':row.state==='failed'?'Review interpretation':verbs[d]}${icon('arrow',19)}</button>
     <small>${history?'Open History for the latest revision.':'Human review required · No messages sent'}</small>`
   if(demo)$('switch').onclick=samples
-  if($('receipt'))$('receipt').onclick=historyList
+  if($('receipt'))$('receipt').onclick=async()=>{
+    const current=await api(runPath())
+    const delivery=current.reviews.at(-1)
+    modal('Purchasing simulator',`<p>${esc(delivery.actor)} · ${esc(delivery.action)} · ${esc(delivery.status)}</p><p>${esc(delivery.reason)}</p><pre>${esc(delivery.draft)}</pre><p>Attempts · ${delivery.attempts}</p>`+
+      (delivery.status==='failed'?button('Retry delivery','redeliver','dark'):button('See history','receipts','dark')))
+    if($('receipts'))$('receipts').onclick=historyList
+    if($('redeliver'))$('redeliver').onclick=async()=>{
+      await api('outbox/'+delivery.idempotency_key+'/retry',{})
+      await track(await api(runPath()))
+    }
+  }
   if($('retry'))$('retry').onclick=()=>start(c,{mode:config.mode,retry:true})
   $('method').onclick=settings
   $('evidence').onclick=evidence

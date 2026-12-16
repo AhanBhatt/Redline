@@ -1,0 +1,75 @@
+[
+  {
+    "source_sha256": "fa7398e15d1c36580117a317e2f5fc1c345d190fd529da16feeb33b61ea64ddb",
+    "seed": 173,
+    "cache": "off",
+    "kernel": "analytic",
+    "suite": "test",
+    "mode": "regex"
+  },
+  {
+    "source_sha256": "fa7398e15d1c36580117a317e2f5fc1c345d190fd529da16feeb33b61ea64ddb",
+    "seed": 173,
+    "cache": "off",
+    "kernel": "analytic",
+    "suite": "test",
+    "mode": "rules"
+  },
+  {
+    "source_sha256": "fa7398e15d1c36580117a317e2f5fc1c345d190fd529da16feeb33b61ea64ddb",
+    "seed": 173,
+    "cache": "off",
+    "kernel": "analytic",
+    "suite": "test",
+    "mode": "direct",
+    "model": "llama3.1:8b",
+    "version": "0.24.0",
+    "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 512
+    },
+    "prompt_hash": "a8fba3c402846c664cdb6e1d1625d48ae928dbd23a07d034462ed78852a23ea9",
+    "judge_hash": "b6d27fca03c97d368312bdbc5618b4e8e538a57a434c2160143a94ec6006affc"
+  },
+  {
+    "source_sha256": "fa7398e15d1c36580117a317e2f5fc1c345d190fd529da16feeb33b61ea64ddb",
+    "seed": 173,
+    "cache": "off",
+    "kernel": "analytic",
+    "suite": "test",
+    "mode": "ollama",
+    "model": "llama3.1:8b",
+    "version": "0.24.0",
+    "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 512
+    },
+    "prompt_hash": "a8fba3c402846c664cdb6e1d1625d48ae928dbd23a07d034462ed78852a23ea9",
+    "judge_hash": "b6d27fca03c97d368312bdbc5618b4e8e538a57a434c2160143a94ec6006affc"
+  },
+  {
+    "source_sha256": "fa7398e15d1c36580117a317e2f5fc1c345d190fd529da16feeb33b61ea64ddb",
+    "seed": 173,
+    "cache": "off",
+    "kernel": "analytic",
+    "suite": "test",
+    "mode": "hybrid",
+    "model": "llama3.1:8b",
+    "version": "0.24.0",
+    "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 512
+    },
+    "prompt_hash": "a8fba3c402846c664cdb6e1d1625d48ae928dbd23a07d034462ed78852a23ea9",
+    "judge_hash": "b6d27fca03c97d368312bdbc5618b4e8e538a57a434c2160143a94ec6006affc"
+  }
+]

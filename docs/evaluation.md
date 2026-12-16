@@ -34,7 +34,7 @@ Both offline methods measured 144/144 development and 60/60 supported stress pai
 
 The [CLI trial](../reports/comparison.json) completed 24/24 correct Redline runs with a cold-process p50/p95 of 192/205 ms. Both pinned competitor distributions were missing. Git fetches failed at DNS resolution, and the necessary external CAD runtimes were unavailable. There is no measured competitor accuracy or speed comparison.
 
-All twelve reports above share source fingerprint `36c2730f834fcce5d41700f917e331687c5520b8d5cc9bee184755d9115abcab`. We regenerated each input, verified the hashes and checked that observed edit sets and case order matched across methods per suite. Validation input digest `20fc84a2a11cefd9dcdf41d09debe83911e3ded708166418d397541fcc6e203a` identifies the full 48-pair trial. These timings describe that snapshot.
+All twelve reports above share source fingerprint `36c2730f834fcce5d41700f917e331687c5520b8d5cc9bee184755d9115abcab`. We regenerated each input, verified the hashes and checked that observed edit sets and case order matched across methods per suite. Validation input digest `20fc84a2a11cefd9dcdf41d09debe83911e3ded708166418d397541fcc6e203a` identifies the full 48-pair trial. These timings predate stricter STEP header, unit and product-link checks.
 
 ## Protocol
 
