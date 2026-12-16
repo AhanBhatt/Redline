@@ -1,0 +1,103 @@
+{
+  "kernel": "occt",
+  "cadquery": "2.6.1",
+  "source": "Kit CadQuery generator, C derived from A by enlarging only H5.",
+  "sha256": {
+    "A": "4714044b34c2d84e5a0468707cf69f6b962aac373efe82cfa9dc79eee5217c20",
+    "B": "e085de53e9c94f2fd71d86acc5e78989a7b357db96afd8fd04c9b54200fd9ec0",
+    "C": "627c17ca0d9445d0d4df615d018b0a5c541f47a17480ea03f705f23d891dce54"
+  },
+  "volumes_mm3": {
+    "A": 137119.8593418214,
+    "B": 130786.40855218438,
+    "C": 131691.18723641825
+  },
+  "result": {
+    "B": {
+      "decision": "HOLD",
+      "reason": "1 discrepancy requires correction.",
+      "findings": [
+        {
+          "id": "H2",
+          "before": {
+            "id": "H2",
+            "diameter_mm": 10.0,
+            "x_mm": 52.0,
+            "y_mm": 29.0
+          },
+          "after": {
+            "id": "H2",
+            "diameter_mm": 14.0,
+            "x_mm": 52.0,
+            "y_mm": 29.0
+          },
+          "kind": "extra",
+          "expected": {
+            "id": "H2",
+            "diameter_mm": 10.0,
+            "x_mm": 52.0,
+            "y_mm": 29.0
+          },
+          "quote": "Keep the four mounting holes unchanged",
+          "explanation": "No change authorized. Expected Ø10 mm at (52, 29), measured Ø14 mm at (52, 29)."
+        },
+        {
+          "id": "H5",
+          "before": {
+            "id": "H5",
+            "diameter_mm": 32.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "after": {
+            "id": "H5",
+            "diameter_mm": 40.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "kind": "matched",
+          "expected": {
+            "id": "H5",
+            "diameter_mm": 40.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "quote": "Enlarge the center bore from 32 to 40 mm",
+          "explanation": "The measured result matches the request for Ø40 mm at (0, 0)."
+        }
+      ],
+      "draft": "Please return a corrected revision for review.\n\nRestore H2 — Ø10 mm at (52, 29).\nKeep H5 — Ø40 mm at (0, 0)."
+    },
+    "C": {
+      "decision": "PASS",
+      "reason": "All requested changes match. No other edits found.",
+      "findings": [
+        {
+          "id": "H5",
+          "before": {
+            "id": "H5",
+            "diameter_mm": 32.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "after": {
+            "id": "H5",
+            "diameter_mm": 40.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "kind": "matched",
+          "expected": {
+            "id": "H5",
+            "diameter_mm": 40.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "quote": "Enlarge the center bore from 32 to 40 mm",
+          "explanation": "The measured result matches the request for Ø40 mm at (0, 0)."
+        }
+      ],
+      "draft": "All requested changes match. No other edits found.\n\nH5 — Ø40 mm at (0, 0).\n\nPending human review."
+    }
+  }
+}
