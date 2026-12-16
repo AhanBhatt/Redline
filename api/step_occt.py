@@ -4,6 +4,56 @@ import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .step_reader import _Graph
+
+
+def _solid(cq, data):
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "solid.step"
+        path.write_bytes(data)
+        solids = cq.importers.importStep(str(path)).solids().vals()
+    if len(solids) != 1 or not solids[0].isValid():
+        raise ValueError("Expected one valid manifold solid")
+    return solids[0]
+
+
+def _difference(a, b):
+    diff = a.cut(b)
+    if not diff.isValid():
+        raise ValueError("Failed Boolean operation")
+    volume = sum(abs(s.Volume()) for s in diff.Solids())
+    if not math.isfinite(volume):
+        raise ValueError("Invalid Boolean volume")
+    return volume
+
+
+def compare_solids(original, revised):
+    """Compare single millimetre solids without asserting feature correspondence."""
+    import cadquery as cq
+
+    try:
+        for data in (original, revised):
+            _Graph(data).face_refs()  # Validate explicit units and direct representation.
+        a, b = (_solid(cq, data) for data in (original, revised))
+        removed, added = _difference(a, b), _difference(b, a)
+        va, vb = a.Volume(), b.Volume()
+        if not all(math.isfinite(v) and v > 0 for v in (va, vb)):
+            raise ValueError("Invalid input volume")
+        # The two independent common-volume estimates must agree before we
+        # report material volumes. The relative term scales for large solids.
+        limit = max(0.01, 1e-7 * max(va, vb))
+        if removed > va + limit or added > vb + limit or abs((va - removed) - (vb - added)) > limit:
+            raise ValueError("Inconsistent Boolean volumes")
+        return {
+            "kernel": "occt",
+            "original_mm3": va,
+            "revised_mm3": vb,
+            "removed_mm3": removed,
+            "added_mm3": added,
+        }
+    except Exception as exc:
+        raise ValueError("Open CASCADE could not compare both solid volumes.") from exc
+
 
 def rebuild(cq, part):
     t = part["thickness_mm"]
@@ -28,20 +78,11 @@ def verify(data: bytes, result: dict) -> float:
     import cadquery as cq
 
     try:
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / "solid.step"
-            path.write_bytes(data)
-            solids = cq.importers.importStep(str(path)).solids().vals()
-        if len(solids) != 1 or not solids[0].isValid():
-            raise ValueError("Invalid solid")
-        measured = solids[0]
+        measured = _solid(cq, data)
         reference = rebuild(cq, result)
         if not reference.isValid():
             raise ValueError("Failed reconstruction")
-        differences = [measured.cut(reference), reference.cut(measured)]
-        if not all(shape.isValid() for shape in differences):
-            raise ValueError("Failed Boolean operation")
-        residual = sum(abs(s.Volume()) for shape in differences for s in shape.Solids())
+        residual = _difference(measured, reference) + _difference(reference, measured)
         error = abs(measured.Volume() - result["volume_mm3"])
         if not all(math.isfinite(v) and v <= 0.01 for v in (residual, error)):
             raise ValueError("Shape differs from its reconstruction")

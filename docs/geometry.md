@@ -59,3 +59,14 @@ Two additional public examples exercised the rejection path. The [FoldaRap print
 Install `cadquery==2.6.1` and set `REDLINE_KERNEL=occt` to require a second check using [CadQuery STEP import](https://cadquery.readthedocs.io/en/latest/importexport.html). The worker reimports the original bytes, validates the solid, rebuilds the component independently, and measures both directed 3D cuts. The sum of residual volumes and the mass-property discrepancy each have a 0.01 mm³ ceiling. If this mode is selected, a missing kernel or failed cut blocks the run. The analytic checks still apply. This mode requires a fresh verification on each supported platform.
 
 Run `python -m pytest -q tests/test_geometry.py::test_bidirectional_cadquery_interoperability` after installation. The optional test imports a generated file into Open CASCADE and reads an independently exported solid back into Redline. A skipped test supplies no interoperability evidence.
+
+### Solid comparison outside the feature matrix
+
+With `REDLINE_KERNEL=occt`, Redline can also measure added and removed volume for an otherwise unsupported pair of directly represented, valid millimetre solids. It keeps the supplied coordinates, computes both directed Boolean cuts and checks agreement between the two implied common volumes. The result remains REVIEW. The volume evidence appears in the review rail, the evidence dialog and both report formats. Feature matching and 3D annotations still use the support matrix above.
+
+We ran the two [CADProps-authored bearing housing samples](https://www.cadprops.com/tools/compare-cad-files/#try-a-comparison-with-one-enlarged-mounting-hole) through Open CASCADE. The original contained 206,474.307 mm³ and the revision 206,021.918 mm³. The two cuts measured 452.389 mm³ removed and zero added. The shape has features outside the supported recognition scope. The public files were downloaded for local verification. Redistribution rights were not established, so the files are omitted.
+
+| Download | SHA-256 |
+|---|---|
+| [Original](https://www.cadprops.com/samples/bearing-housing.step) | `dd973d9b0d999f8dc7d5482bdb2db8a66246ed28b64c1b3a0bc4402c9487b1b3` |
+| [Revision B](https://www.cadprops.com/samples/bearing-housing-rev-b.step) | `46d8df750b903fc27164d3a8fe93bfadb973c3f41688bdb9c720d6d6c804f85` |

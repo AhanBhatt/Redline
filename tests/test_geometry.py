@@ -41,6 +41,27 @@ def test_mp104_measurements():
     assert max(p["residual_mm3"] for p in (a, b, c)) < 1e-6
 
 
+def test_volume_evidence_when_hole_matching_cannot_clear_a_part(tmp_path, monkeypatch):
+    pytest.importorskip("cadquery")
+    from api.store import sha
+    from api.worker import measure
+
+    model = plate()
+    original = make_step(model)
+    model["holes"][0]["depth_mm"] = 4
+    revised = make_step(model)
+    digests = [sha(data) for data in (original, revised)]
+    for key, data in zip(digests, (original, revised)):
+        (tmp_path / key).write_bytes(data)
+    monkeypatch.setenv("REDLINE_KERNEL", "occt")
+    evidence = measure(tmp_path, digests)
+    assert evidence["review_reason"].startswith("Revised")
+    assert "matches" not in evidence
+    diff = evidence["solid_difference"]
+    assert diff["removed_mm3"] == pytest.approx(0, abs=1e-6)
+    assert diff["added_mm3"] == pytest.approx(8 * math.pi * 25)
+
+
 def test_anonymous_faces_holes_and_entity_numbers_can_change():
     spec = plate()
     original = extract(make_step(spec))

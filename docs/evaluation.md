@@ -89,4 +89,4 @@ python -m pip install "caddiff @ git+https://github.com/angel291592/caddiff.git@
 python -m eval.compare --repeats 3 --out local/competitors.json
 ```
 
-[CADProps](https://www.cadprops.com/tools/compare-cad-files/) identifies its linked comparison pair as an original housing and a revision with one enlarged mounting hole. This is separate from the attributed KFL08 example on that page. The housing files could not be retrieved in this environment and redistribution terms for that pair were not established. No external files are included. [Geometry notes](geometry.md) cover independent STEP smoke checks outside these scores. [Product research](design.md) describes workflow references only.
+[CADProps](https://www.cadprops.com/tools/compare-cad-files/) identifies its linked comparison pair as an original housing and a revision with one enlarged mounting hole. The [geometry notes](geometry.md#solid-comparison-outside-the-feature-matrix) record Redline's independent Open CASCADE result and input hashes. This example is separate from the synthetic scores. [Product research](design.md) describes workflow references.

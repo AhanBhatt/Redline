@@ -71,6 +71,16 @@ def pdf(run):
     if run["config"]["manual"]:
         story.append(line("Manual interpretation · " + run["config"]["manual"]))
         story.append(line("Quoted source · " + run["config"]["evidence"]))
+    if solid := result.get("solid_difference"):
+        label("Solid comparison · Open CASCADE")
+        for key, title in (
+            ("original_mm3", "Original volume"),
+            ("revised_mm3", "Revised volume"),
+            ("removed_mm3", "Material removed"),
+            ("added_mm3", "Material added"),
+        ):
+            story.append(line(f"{title}   /   {solid[key]:.6g} mm³", "Courier", 9))
+        story.append(line("Feature correspondence requires engineering review."))
     if result["findings"]:
         label("Measured findings")
     for f in result["findings"]:

@@ -54,6 +54,16 @@ def analyze(store, run, stop=lambda: False):
     measurements = json.loads(out.strip().splitlines()[-1])
     if "error" in measurements:
         raise ValueError(measurements["error"])
+    if "solid_difference" in measurements:
+        reason = measurements["review_reason"]
+        return {
+            "decision": "REVIEW",
+            "reason": reason,
+            "findings": [],
+            "solid_difference": measurements["solid_difference"],
+            "draft": "Check the full solid comparison against the request. " + reason,
+            "interpret_ms": 0,
+        }
     from .decide import reconcile
     from .predict import parse
 

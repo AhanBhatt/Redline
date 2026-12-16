@@ -32,14 +32,15 @@ jobs:
         run: |
           python -m pytest -v --junitxml=local/occt.xml \
             tests/test_geometry.py::test_bidirectional_cadquery_interoperability \
+            tests/test_geometry.py::test_volume_evidence_when_hole_matching_cannot_clear_a_part \
             tests/test_geometry.py::test_mp104_measurements \
             tests/test_geometry.py::test_flange_without_holes_and_rigid_rotation
           python - <<'PY'
           import xml.etree.ElementTree as ET
 
           cases = ET.parse("local/occt.xml").findall(".//testcase")
-          if len(cases) != 3 or any(case.find("skipped") is not None for case in cases):
-              raise SystemExit("All three kernel checks must execute.")
+          if len(cases) != 4 or any(case.find("skipped") is not None for case in cases):
+              raise SystemExit("All four kernel checks must execute.")
           PY
       - name: Retain test evidence
         if: always()

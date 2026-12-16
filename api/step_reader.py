@@ -211,7 +211,7 @@ class _Graph:
                 "STEP uncertainty is inconsistent or exceeds the 0.001 mm comparison limit",
             )
 
-    def shell(self):
+    def face_refs(self):
         solid = self.one("MANIFOLD_SOLID_BREP")
         _, shell = self.get(solid, "MANIFOLD_SOLID_BREP")
         _require(shell == self.one("CLOSED_SHELL"))
@@ -248,7 +248,10 @@ class _Graph:
             3 <= len(faces) <= 1024 and Counter(faces) == Counter(self.index["ADVANCED_FACE"]),
             "Unexpected, missing or duplicate faces",
         )
-        return [self.face(ref) for ref in faces]
+        return faces
+
+    def shell(self):
+        return [self.face(ref) for ref in self.face_refs()]
 
     def edge(self, key):
         _, first, last, geom, sense = self.get(key, "EDGE_CURVE")

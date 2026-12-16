@@ -20,6 +20,7 @@ python -m pip install 'cadquery==2.6.1' 'cadquery-ocp==7.8.1.1.post1' 'pytest==8
 python -m pip check
 REDLINE_KERNEL=occt python -m pytest -v \
   tests/test_geometry.py::test_bidirectional_cadquery_interoperability \
+  tests/test_geometry.py::test_volume_evidence_when_hole_matching_cannot_clear_a_part \
   tests/test_geometry.py::test_mp104_measurements \
   tests/test_geometry.py::test_flange_without_holes_and_rigid_rotation
 ```

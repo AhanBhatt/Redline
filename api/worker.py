@@ -1,6 +1,7 @@
 """Discard the CAD process after each job, including on native crash or timeout."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -9,16 +10,30 @@ from .store import sha
 
 
 def measure(folder, digests):
-    parts = []
+    inputs = []
     for name, digest in zip(("Original", "Revised"), digests):
         data = (Path(folder) / digest).read_bytes()
         if sha(data) != digest:
             raise ValueError(f"{name} STEP bytes changed after import.")
-        try:
+        inputs.append(data)
+    label = ""
+    try:
+        parts = []
+        for label, data in zip(("Original · ", "Revised · "), inputs):
             parts.append(extract(data))
-        except ValueError as e:
-            raise ValueError(f"{name} · {e}") from e
-    return {"original": parts[0], "revised": parts[1], "matches": correspond(*parts)}
+        label = ""
+        return {"original": parts[0], "revised": parts[1], "matches": correspond(*parts)}
+    except ValueError as exc:
+        if os.getenv("REDLINE_KERNEL") == "occt":
+            from .step_occt import compare_solids
+
+            try:
+                volume = compare_solids(*inputs)
+            except ValueError:
+                pass
+            else:
+                return {"review_reason": label + str(exc), "solid_difference": volume}
+        raise ValueError(label + str(exc)) from exc
 
 
 if __name__ == "__main__":

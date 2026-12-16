@@ -143,7 +143,7 @@ function renderRail(replay=false){
   const {decision:d,findings}=r
   const history=c.state!=='current'||!row.latest
   const last=row.reviews.at(-1)
-  const provider=config.manual?'Manual entry':r.intent?modes[r.intent.provider]||r.intent.provider:'Analysis blocked'
+  const provider=r.solid_difference?'Solid comparison':config.manual?'Manual entry':r.intent?modes[r.intent.provider]||r.intent.provider:'Analysis blocked'
   const demo=c.project.startsWith('Sample/')
   $('rail').innerHTML=`
     <div class="row"><h2>Review summary</h2>${state(d)}</div>
@@ -153,7 +153,7 @@ function renderRail(replay=false){
     <p id="quote"></p>${config.manual?`<p>Manual entry · ${esc(config.manual)}</p>`:''}</section>
     <section><div class="row"><h3>Findings <span class="count">${findings.length}</span></h3><button class="textButton" id="evidence">Evidence ${icon('right',14)}</button></div>
     <div id="findings">${findings.map(finding).join('')}</div>
-    ${findings.length?'':`<p class="muted">${r.original?'No dimensional differences to highlight.':'Check the input files and retry.'}</p>`}</section>
+    ${r.solid_difference?solidEvidence(r.solid_difference):findings.length?'':`<p class="muted">${r.original?'No dimensional differences to highlight.':'Check the input files and retry.'}</p>`}</section>
     ${row.state==='failed'?button('Retry analysis','retry','line'):''}
     ${last?`<button id="receipt" class="entry">${icon('inbox')}<span>${esc(last.actor)} · ${esc(last.action)}<small>Purchasing simulator · ${esc(last.status)}</small></span>${icon('right')}</button>`:''}`
   $('action').innerHTML=`
@@ -217,6 +217,12 @@ function exports(){
   ['pdf','json'].map(type=>`<a class="entry" href="/api/${runPath()}/report.${type}" download>${icon('file',20)}<span>${type==='pdf'?'Print-ready PDF':'Full analysis JSON'}<small>${type==='pdf'?'Findings, request and review':'Geometry, file hashes and audit history'}</small></span>${icon('export')}</a>`).join(''))
 }
 $('export').onclick=exports
+function solidEvidence(solid){
+  return `<table><thead><tr><th>Solid volume</th><th>mm³</th></tr></thead><tbody>
+    ${[['original_mm3','Original'],['revised_mm3','Revised'],['removed_mm3','Removed'],['added_mm3','Added']]
+      .map(([key,label])=>`<tr><td>${label}</td><td>${number(solid[key])}</td></tr>`).join('')}</tbody></table>
+    <p class="muted">Open CASCADE compared material in the supplied coordinate frame. Review feature correspondence separately.</p>`
+}
 function evidence(){
   const r=row.result
   const format=h=>h?`${dia(h)} · (${number(h.x_mm)}, ${number(h.y_mm)})`:'Absent'
@@ -224,7 +230,7 @@ function evidence(){
   ${r.original?`<small>Original and revised coordinates use the same center and axes. Numerical threshold 0.001 mm.</small>
   <table><thead><tr><th>ID</th><th>Original</th><th>Revised</th></tr></thead><tbody>${r.matches.map(m=>`<tr><td>${esc(m.id)}</td><td>${format(m.before)}</td><td>${format(m.after)}</td></tr>`).join('')}</tbody></table>
   <p>${number(r.original.width_mm)} × ${number(r.original.length_mm)} × ${number(r.original.thickness_mm)} mm<br>Volume change ${number(r.revised.volume_mm3-r.original.volume_mm3)} mm³</p>
-  <small>${esc(r.original.validation)} · Residual volumes ${r.original.residual_mm3.toPrecision(3)} and ${r.revised.residual_mm3.toPrecision(3)} mm³</small>`:esc(r.reason)}
+  <small>${esc(r.original.validation)} · Residual volumes ${r.original.residual_mm3.toPrecision(3)} and ${r.revised.residual_mm3.toPrecision(3)} mm³</small>`:r.solid_difference?solidEvidence(r.solid_difference):esc(r.reason)}
   <h3>File hashes · SHA-256</h3><small>Original</small><code>${esc(row.case.original)}</code><small>Revised</small><code>${esc(row.case.revised)}</code>
   <h3>Audit trail</h3>${row.audit.map(a=>`<p>${esc(a.event)} <small>${date(a.created_utc)}</small></p>`).join('')}
   ${button('Export report','download','dark')}`)
