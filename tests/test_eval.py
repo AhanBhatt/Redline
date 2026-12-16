@@ -72,6 +72,42 @@ def test_measured_prediction_ignores_ids_and_prediction_history():
         assert [p["decision"] for p in predictions] == ["HOLD", "PASS"]
         assert [p["observed"] for p in predictions] == [labels[first.uid].observed, {}]
         assert hits == {"off": 0, "original": 1, "both": 2}[cache]
+    original, renamed, changed_note = benchmark(
+        [first, replace(first, uid="new-id"), replace(first, note="No changes.")],
+        "rules",
+        "off",
+    )[0]
+    assert original["input_sha256"] == renamed["input_sha256"] != changed_note["input_sha256"]
+
+
+def test_no_freeze_no_test_access(monkeypatch, tmp_path):
+    from eval import run
+
+    def forbidden(*args):
+        pytest.fail("Held-out files must stay closed until settings match")
+
+    monkeypatch.setattr(run, "held_out", forbidden)
+    freeze = tmp_path / "settings.json"
+    freeze.write_text('[{"source_sha256":"other"}]')
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "eval.run",
+            "--suite",
+            "test",
+            "--freeze",
+            str(freeze),
+            "--inputs",
+            "unread",
+            "--answers",
+            "unread",
+            "--out",
+            str(tmp_path / "report.json"),
+        ],
+    )
+    with pytest.raises(SystemExit) as error:
+        run.main()
+    assert error.value.code == 2
 
 
 def test_competitor_contracts():

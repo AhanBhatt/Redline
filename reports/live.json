@@ -1,0 +1,169 @@
+{
+  "settings": {
+    "model": "llama3.1:8b",
+    "version": "0.24.0",
+    "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 512
+    },
+    "prompt_hash": "a8fba3c402846c664cdb6e1d1625d48ae928dbd23a07d034462ed78852a23ea9",
+    "judge_hash": "b6d27fca03c97d368312bdbc5618b4e8e538a57a434c2160143a94ec6006affc"
+  },
+  "source_sha256": {
+    "reader": "21b6460b1cc87031e66732edebe3599328c4baf4ed0d6ad02de96ef79bc31a3c",
+    "reconciliation": "9fd60c78270c93cea89c6cd31e292ec5c7179c5f1f987d29223306c25630a044"
+  },
+  "synthetic": true,
+  "reviews": [
+    {
+      "fixture": "B",
+      "source_sha256": "d5aa60e60f158fcc07770248a61ab21d88cabd5841df72c76f2827b7ee5b86a7",
+      "request": "Enlarge the center bore from 32 to 40 mm. Keep the four mounting holes unchanged.",
+      "decision": "HOLD",
+      "reason": "1 discrepancy requires correction.",
+      "edits": [
+        {
+          "op": "diameter",
+          "id": "H5",
+          "quote": "Enlarge the center bore from 32 to 40 mm",
+          "target_mm": 40.0,
+          "tolerance_mm": 0.0
+        }
+      ],
+      "provider": "ollama",
+      "findings": [
+        {
+          "id": "H2",
+          "before": {
+            "id": "H2",
+            "diameter_mm": 10.0,
+            "x_mm": 52.0,
+            "y_mm": 29.0
+          },
+          "after": {
+            "id": "H2",
+            "diameter_mm": 14.0,
+            "x_mm": 52.0,
+            "y_mm": 29.0
+          },
+          "kind": "extra",
+          "expected": {
+            "id": "H2",
+            "diameter_mm": 10.0,
+            "x_mm": 52.0,
+            "y_mm": 29.0
+          },
+          "quote": "Keep the four mounting holes unchanged",
+          "explanation": "No change authorized. Expected \u00d810 mm at (52, 29), measured \u00d814 mm at (52, 29)."
+        },
+        {
+          "id": "H5",
+          "before": {
+            "id": "H5",
+            "diameter_mm": 32.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "after": {
+            "id": "H5",
+            "diameter_mm": 40.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "kind": "matched",
+          "expected": {
+            "id": "H5",
+            "diameter_mm": 40.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "quote": "Enlarge the center bore from 32 to 40 mm",
+          "explanation": "The measured result matches the request for \u00d840 mm at (0, 0)."
+        }
+      ],
+      "elapsed_ms": 35672,
+      "interpretation_ms": 35497
+    },
+    {
+      "fixture": "C",
+      "source_sha256": "249505106da3aea3309c8c2db7de90cbd57ebd3eefff5890e798326d8fdc67dc",
+      "request": "Enlarge the center bore from 32 to 40 mm. Keep the four mounting holes unchanged.",
+      "decision": "PASS",
+      "reason": "All requested changes match. No other edits found.",
+      "edits": [
+        {
+          "op": "diameter",
+          "id": "H5",
+          "quote": "Enlarge the center bore from 32 to 40 mm",
+          "target_mm": 40.0,
+          "tolerance_mm": 0.0
+        }
+      ],
+      "provider": "ollama",
+      "findings": [
+        {
+          "id": "H5",
+          "before": {
+            "id": "H5",
+            "diameter_mm": 32.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "after": {
+            "id": "H5",
+            "diameter_mm": 40.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "kind": "matched",
+          "expected": {
+            "id": "H5",
+            "diameter_mm": 40.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "quote": "Enlarge the center bore from 32 to 40 mm",
+          "explanation": "The measured result matches the request for \u00d840 mm at (0, 0)."
+        }
+      ],
+      "elapsed_ms": 1997,
+      "interpretation_ms": 1837
+    },
+    {
+      "fixture": "unclear",
+      "source_sha256": "4711f2d0e7d864970f388ba449f7311a9f9cec06079af4e13ed51e0268bdf70c",
+      "request": "Make the center bore a bit wider.",
+      "decision": "CLARIFY",
+      "reason": "Specify one positive final diameter in mm.",
+      "edits": [],
+      "provider": "ollama",
+      "findings": [
+        {
+          "id": "H5",
+          "before": {
+            "id": "H5",
+            "diameter_mm": 32.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "after": {
+            "id": "H5",
+            "diameter_mm": 40.0,
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          "kind": "unclear",
+          "expected": null,
+          "quote": "Make the center bore a bit wider.",
+          "explanation": "Measured change. The request does not establish the intended result."
+        }
+      ],
+      "elapsed_ms": 1898,
+      "interpretation_ms": 1748
+    }
+  ],
+  "success": true
+}

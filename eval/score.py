@@ -58,6 +58,9 @@ def score(gold, predictions):
     false_passes = sum(v["PASS"] for k, v in matrix.items() if k != "PASS")
     failures = Counter(r["error"] for r in rows.values() if "error" in r)
     covered = sum(r["decision"] in decisions for r in rows.values())
+    extra = Counter(
+        rows[key]["decision"] for key, value in gold.items() if value.pattern in {"extra", "third"}
+    )
     return {
         "n": n,
         "correct": correct,
@@ -69,6 +72,7 @@ def score(gold, predictions):
         "pass_cases": n - nonpasses,
         "false_passes": false_passes,
         "nonpass_cases": nonpasses,
+        "extra_change_decisions": extra,
         "unsupported": unsupported.total(),
         "unsupported_caught": unsupported["REVIEW"],
         "recommendations": covered,

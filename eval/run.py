@@ -116,8 +116,12 @@ def benchmark(samples, mode, cache):
     rows = []
     for sample in samples:
         a, b = sample.export(geometry.make_step)
+        digest = hashlib.sha256()
+        for data in (a, b, sample.note.encode("utf-8")):
+            digest.update(len(data).to_bytes(8))
+            digest.update(data)
         result = predict_pair(a, b, sample.note, mode, original, revised)
-        rows.append({"id": sample.uid, **result})
+        rows.append({"id": sample.uid, "input_sha256": digest.hexdigest(), **result})
     return rows, reader.cache_info().hits
 
 
@@ -170,7 +174,12 @@ def main():
     samples = samples[: args.limit]
     gold = {s.uid: gold[s.uid] for s in samples}
     rows, hits = benchmark(samples, args.mode, args.cache)
+    if metadata["source_sha256"] != fingerprint():
+        parser.error("Source changed during this experiment. Run again on a fixed checkout.")
     results = score(gold, rows)
+    results["inputs_sha256"] = hashlib.sha256(
+        b"".join(bytes.fromhex(r["input_sha256"]) for r in rows)
+    ).hexdigest()
     results.update(cache_hits=hits, peak_process_mib=peak_mib())
     report = {"settings": metadata, "summary": results, "predictions": rows}
     print(json.dumps(report["summary"], indent=2))

@@ -92,7 +92,10 @@ class _Graph:
             "Invalid STEP envelope",
         )
         head, sep, body = text.partition("ENDSEC;DATA;")
-        _require(sep and not head.count("ENDSEC;"))
+        _require(
+            sep and not head.count("ENDSEC;") and head.endswith("FILE_SCHEMA((''));"),
+            "Expected a single STEP schema",
+        )
         self.entities = {}
         self.index = defaultdict(list)
         self.edges = {}
@@ -123,6 +126,10 @@ class _Graph:
             "NEXT_ASSEMBLY_USAGE_OCCURRENCE",
             "CSG_SOLID",
             "TESSELLATED_SOLID",
+            "TESSELLATED_SHAPE_REPRESENTATION",
+            "NON_MANIFOLD_SURFACE_SHAPE_REPRESENTATION",
+            "MANIFOLD_SURFACE_SHAPE_REPRESENTATION",
+            "BOOLEAN_RESULT",
         ):
             _require(not self.index[kind], "Only a single aligned solid is supported")
 
@@ -162,13 +169,20 @@ class _Graph:
         _, shell = self.get(solid, "MANIFOLD_SOLID_BREP")
         _require(shell == self.one("CLOSED_SHELL"))
         representation = self.one("ADVANCED_BREP_SHAPE_REPRESENTATION")
+        _, represented = self.get(
+            self.one("SHAPE_DEFINITION_REPRESENTATION"), "SHAPE_DEFINITION_REPRESENTATION"
+        )
+        _require(represented == representation, "Indirect or transformed shape representation")
         _, items, context = self.get(representation, "ADVANCED_BREP_SHAPE_REPRESENTATION")
         _require(_refs(items).count(solid) == 1 and len(_refs(items)) <= 2)
         for ref in _refs(items):
             if ref != solid:
                 origin, axis = self.axis(ref)
+                tangent = self.get(ref, "AXIS2_PLACEMENT_3D")[3]
                 _require(
-                    _near(origin, (0, 0, 0)) and _near(axis, (0, 0, 1)),
+                    _near(origin, (0, 0, 0))
+                    and _near(axis, (0, 0, 1))
+                    and (tangent == "$" or _near(self.vector(tangent, True), (1, 0, 0))),
                     "Transformed representation",
                 )
         raw = self.entities[context][1]
@@ -213,7 +227,10 @@ class _Graph:
         _, placement, radius = self.get(geom, "CIRCLE")
         center, axis = self.axis(placement)
         r = _num(radius)
-        _require(r > TOL and math.hypot(*axis[:2]) <= TOL, "Expected horizontal circular edges")
+        _require(
+            r > TOL and math.hypot(*axis[:2]) * max(1, r) <= TOL,
+            "Expected horizontal circular edges",
+        )
         for v in (p, q):
             _require(
                 _close(v[2], center[2]) and _close(math.dist(v[:2], center[:2]), r),
@@ -235,7 +252,8 @@ class _Graph:
         for ref in _refs(ids):
             _require(ref not in self.used, "Repeated oriented edge")
             self.used.add(ref)
-            _, _, _, eid, forward = self.get(ref, "ORIENTED_EDGE")
+            _, first, last, eid, forward = self.get(ref, "ORIENTED_EDGE")
+            _require(first == last == "*", "Invalid oriented edge")
             if eid not in self.edges:
                 self.edges[eid] = self.edge(eid)
             edge = self.edges[eid]
@@ -256,8 +274,11 @@ class _Graph:
         origin, axis = self.axis(fields[1])
         radius = 0
         if self.entities[surface][0] == "CYLINDRICAL_SURFACE":
+            _require(len(fields) == 3)
             radius = _num(fields[2])
             _require(radius > TOL and math.hypot(*axis[:2]) <= TOL, "Tilted cylinder")
+        else:
+            _require(len(fields) == 2)
         return Face(origin, axis, _bool(sense), radius, loops)
 
 
@@ -348,12 +369,14 @@ def _wall(face, upper, lower):
         if e.key not in upper and e.key not in lower:
             _require(e.center is None and _near(e.start[:2], e.end[:2]), "Tilted wall")
     if face.radius:
+        drift = max(abs(e.start[2] - face.origin[2]) for e in (a, b)) * math.hypot(*face.axis[:2])
         _require(
             all(
                 e.center and _near(e.center, face.origin[:2]) and _close(e.radius, face.radius)
                 for e in (a, b)
             )
-            and face.positive == (a.sweep > 0),
+            and face.positive == (a.sweep > 0)
+            and drift <= TOL,
             "Cylinder disagrees with measured rims",
         )
     else:
@@ -380,6 +403,11 @@ def _caps(faces):
                 uses[e.key].append(e.forward)
                 if horizontal:
                     _require(_close(e.start[2], f.origin[2]), "Off-plane edge")
+                    distance = sum((x - p) * n for x, p, n in zip(e.start, f.origin, f.axis))
+                    _require(
+                        abs(distance) <= TOL and e.radius * math.hypot(*f.axis[:2]) <= TOL,
+                        "Tilted cap",
+                    )
     _require(all(len(v) == 2 and v[0] != v[1] for v in uses.values()), "Open or inconsistent shell")
     _require(len(caps) == 2, "Expected two planar caps. Check for blind holes, pockets or steps.")
     floor, lid = sorted(caps, key=lambda f: f.origin[2])
