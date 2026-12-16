@@ -109,10 +109,16 @@ function render(){
   }).join('')+'<circle r="3" fill="#47515d"/>'
   const shapes=[],taken=[]
   const apertures=b.holes.map(h=>[...project(h.x_mm,h.y_mm),zoom*h.diameter_mm/2])
-  for(const [i,f] of data.findings.entries()){
-    const mark=marks[i],p=point(f),selected=f===active
-    mark.hidden=true
-    if(mode!=='changes'||(cut&&!selected))continue
+  const selectedIndex=data.findings.indexOf(active)
+  const order=selectedIndex<0
+    ? marks.keys()
+    : [selectedIndex,...Array.from(marks.keys()).filter(i=>i!==selectedIndex)]
+  for(const i of order){
+    const f=data.findings[i],mark=marks[i],p=point(f),selected=f===active
+    if(mode!=='changes'||(cut&&!selected)){
+      mark.hidden=true
+      continue
+    }
     const ink=tone(f)==='good'?'#007e6c':tone(f)==='query'?'#966213':'#e43d1c'
     for(const [circle,old] of [[f.after??(!f.before?f.expected:null),false],[f.before,true]]){
       if(!circle)continue
@@ -128,7 +134,10 @@ function render(){
       shapes.push(`<path d="${path}" fill="${fill}" stroke="${old?'#fff':ink}" stroke-width="${old?1.7:selected?3:2}" stroke-dasharray="${old?'4 3':'none'}"/>`)
     }
     const [cx,cy]=project(p.x_mm,p.y_mm)
-    if(cx<0||cx>w||cy<0||cy>h)continue
+    if(cx<0||cx>w||cy<0||cy>h){
+      mark.hidden=true
+      continue
+    }
     mark.hidden=false
     mark.setAttribute('aria-pressed',String(selected))
     const mw=mark.offsetWidth,mh=mark.offsetHeight
@@ -140,11 +149,14 @@ function render(){
       &&!apertures.some(([u,v,rad])=>Math.abs(l+mw/2-u)<mw/2+rad+5&&Math.abs(t+mh/2-v)<mh/2+rad*e+5)
     const gap=w<550?46:110
     const vertical=w<550?44:87
+    let fallback
     for(const [dx,dy] of [[1,-1],[1.6,-1],[1,-1.9],[1,1],[0,-1],[-1,-1],[-1,1],[0,1]]){
       const l=clamp(cx+dir*dx*(r+gap)-mw/2,8,w-mw-8)
       const t=clamp(cy+dy*(e*r+vertical)-mh/2,8,h-mh-8)
+      fallback??=[l,t]
       if(free(l,t)){left=l;top=t;break}
     }
+    if(left===undefined&&selected&&fallback)[left,top]=fallback
     if(left===undefined){mark.hidden=true;continue}
     taken.push([left,top,mw])
     mark.style.transform=`translate(${Math.round(left)}px,${Math.round(top)}px)`
