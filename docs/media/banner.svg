@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="236" viewBox="0 0 1200 236" role="img" aria-labelledby="title">
+<title id="title">Redline · CAD revision intelligence</title>
+<defs>
+  <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#bfc8c6"/></pattern>
+  <g id="plate"><rect x="-194" y="-120" width="388" height="240" rx="23"/><circle cx="-141" cy="-75" r="14"/><circle cx="-141" cy="75" r="14"/><circle cx="141" cy="75" r="14"/></g>
+</defs>
+<rect width="1200" height="236" fill="#f0f3f0"/><path fill="url(#dots)" d="M0 0h1200v236H0z"/>
+<g transform="translate(60 75) scale(2.5)"><path fill="#e64824" fill-rule="evenodd" d="M2 2h22v3h4v4h2v8h-3v3h-5v3h4v3h4v5H19v-4h-4v-4h-4v8H2zm9 7v7h9v-2h2v-3h-2V9z"/></g>
+<g fill="#232b2d"><text x="148" y="129" font-family="Inter,Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="-4">Redline</text><text x="153" y="165" font-family="monospace" font-size="15" letter-spacing="1.7">CAD REVISION INTELLIGENCE</text></g>
+<g transform="translate(849 129) matrix(1 .35 -.82 .59 0 0)" stroke="#233b42" fill="none" stroke-width="1.6">
+ <use href="#plate" transform="translate(33 40)" stroke="#718181" stroke-dasharray="6 6"/>
+ <use href="#plate" fill="#fafbf9"/>
+ <circle r="45" stroke="#667677" stroke-dasharray="5 5"/><circle r="55" stroke-width="4" stroke="#007d68"/>
+ <circle cx="141" cy="-75" r="14" stroke="#697879" stroke-dasharray="4 4"/><circle cx="141" cy="-75" r="21" stroke-width="4" stroke="#e64824"/>
+ <path stroke-dasharray="20 4 3 4" stroke-width="1" stroke="#627172" d="M-250 0h550M0-240v450M100-75h100M141-115v80"/>
+</g>
+<path fill="none" stroke="#e64824" stroke-width="2" d="m1068 126 49-74h36"/><rect fill="#e64824" x="1064" y="122" width="8" height="8"/><text x="1118" y="44" font-family="monospace" font-weight="bold" font-size="20" fill="#c73a1b">H2</text>
+</svg>

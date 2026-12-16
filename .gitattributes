@@ -5,3 +5,4 @@
 *.woff2 binary
 *.ttf binary
 web/fonts/OFL*.txt -text -diff
+reports/followup/generate.py -text
