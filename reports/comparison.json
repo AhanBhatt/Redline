@@ -1,0 +1,264 @@
+{
+  "pins": {
+    "cadelta": "05e3798ba6a1b5b0cd9e2b9e047d5dbb770444de",
+    "caddiff": "6a04141f3d8e0b86227820f99cf0147e2cc1197b"
+  },
+  "source_sha256": "36c2730f834fcce5d41700f917e331687c5520b8d5cc9bee184755d9115abcab",
+  "seed": 173,
+  "inputs": [
+    {
+      "id": "3734f6f2cdf7",
+      "changed": true,
+      "sha256": [
+        "29dba791b9aed2f418ed1cc3ef8919ce9ed301f56ae0958ade28f2b8f7406434",
+        "bf182e8f8d1f57f24d7fb490a131f3cee6c622481667d95ac95a37038a477f0f"
+      ]
+    },
+    {
+      "id": "5d7a2ffce724",
+      "changed": true,
+      "sha256": [
+        "90e08c8476e5049bbc482beef4ef6f95627b9a305e49855502fed96ee61c7e99",
+        "ef8633ee681de461268df12a5a684f35bd3a7bb857ccbf3a2f0273194e3c73f4"
+      ]
+    },
+    {
+      "id": "d32f36e6cea8",
+      "changed": false,
+      "sha256": [
+        "74df4c2512256ad1ad9c30fbd84c2e3f71441867991dc5aedd91b85dcf79d657",
+        "74df4c2512256ad1ad9c30fbd84c2e3f71441867991dc5aedd91b85dcf79d657"
+      ]
+    },
+    {
+      "id": "c4d6116db3ec",
+      "changed": false,
+      "sha256": [
+        "7ded3e5a6607964e3023a9d31dba97c97b575de3057361d249e24fd0ce9c9be6",
+        "7ded3e5a6607964e3023a9d31dba97c97b575de3057361d249e24fd0ce9c9be6"
+      ]
+    },
+    {
+      "id": "plate-0-exchange",
+      "changed": true,
+      "sha256": [
+        "359d297ee724f82db8615ee6aab77fee6976cd621bede1ec5f48838184a86b13",
+        "8ac23a3f6bd790b214de4b0f309cc082eff3932c907098234b17394c2f2cd9c1"
+      ]
+    },
+    {
+      "id": "plate-0-small",
+      "changed": true,
+      "sha256": [
+        "359d297ee724f82db8615ee6aab77fee6976cd621bede1ec5f48838184a86b13",
+        "1c9b8875f05e94da6c0c89e034f82f8969d83bb2d4e25c562000a4b2b36decc2"
+      ]
+    },
+    {
+      "id": "plate-0-reexport",
+      "changed": false,
+      "sha256": [
+        "359d297ee724f82db8615ee6aab77fee6976cd621bede1ec5f48838184a86b13",
+        "2cd13d06b364f72427cd1b5031717806eb6bb10f477b8938ac1a33d702bd125e"
+      ]
+    },
+    {
+      "id": "plate-0-renumber",
+      "changed": false,
+      "sha256": [
+        "359d297ee724f82db8615ee6aab77fee6976cd621bede1ec5f48838184a86b13",
+        "867c044ef24e8c1b6a3a2abafbbcf586ebbf534d7c1dff188f7856c8864bcda3"
+      ]
+    }
+  ],
+  "kernel": "analytic",
+  "tools": {
+    "redline": {
+      "trials": [
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 190.411
+        },
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 189.706
+        },
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 187.887
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 193.513
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 197.281
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 196.156
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 192.003
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 188.954
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 195.325
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 195.194
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 197.395
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 190.373
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 205.072
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 204.259
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 190.533
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 191.555
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 206.66
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 193.713
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 191.809
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 189.134
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 190.67
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 195.295
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 188.881
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 195.245
+        }
+      ],
+      "n": 24,
+      "failed": 0,
+      "coverage": 1.0,
+      "correct": 24,
+      "cold_cli": {
+        "n": 24,
+        "p50_ms": 192.003,
+        "p95_ms": 205.072
+      }
+    },
+    "cadelta": {
+      "untested": "distribution not installed"
+    },
+    "caddiff": {
+      "untested": "distribution not installed"
+    }
+  }
+}

@@ -4,7 +4,7 @@ Redline measures analytic faces and their trimmed boundaries in STEP Part 21 fil
 
 | Input | Covered | Routes to review |
 | --- | --- | --- |
-| Product | One directly represented manifold solid with a closed shell and explicit SI millimetres | Assemblies, indirect placements, multiple bodies, conversion-based or missing units |
+| Product | One directly represented manifold solid, closed shell, explicit SI millimetres, recognized AP203, AP214 or AP242 header | Assemblies, indirect placements, multiple bodies, missing or conversion-based units, declared length uncertainty over 0.001 mm |
 | Datum | Centered in XY, base at Z = 0, height along +Z | Offset, tilted or transformed parts |
 | Plate | Rectangle with four straight sides and optionally four equal, tangent quarter-round corners | Other outlines, chamfers, face splits beyond the recognized topology |
 | Flange | Constant-thickness circular disk | Hubs, tapers and stepped profiles |
@@ -52,7 +52,7 @@ for size, digest in [
     print(size, extract(data))
 ```
 
-A separate negative control used the [jCAE Open CASCADE 6.3 cube](https://github.com/jeromerobert/jCAE/blob/master/occjava/test/input/cube.stp). Its base at −1 mm correctly blocked analysis. Translating its solid geometry by +1 mm in Z while leaving the representation frame fixed yielded an aligned 2 × 2 × 2 mm solid with volume 8 mm³ and zero holes. These checks are separate from the generated benchmarks. No third-party CAD data is bundled.
+Two additional public examples exercised the rejection path. The [FoldaRap printer bed plate](https://github.com/xoan/FoldaRap/blob/eaef302dd42ba4b994caa863a3b8f0edb2c05b67/step/parts/bed-plate.step) uses conical surfaces and correctly routed to review. The [jCAE Open CASCADE 6.3 cube](https://github.com/jeromerobert/jCAE/blob/master/occjava/test/input/cube.stp) had a base at −1 mm and also blocked analysis. Translating its solid geometry by +1 mm in Z while leaving the representation frame fixed yielded an aligned 2 × 2 × 2 mm solid with volume 8 mm³ and zero holes. These checks are separate from the generated benchmarks. No third-party CAD data is bundled.
 
 ### Additional Open CASCADE validation
 
