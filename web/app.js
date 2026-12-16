@@ -63,6 +63,8 @@ function identify(c){
 }
 async function track(job,token=++epoch,replay=false){
   if(token!==epoch)return
+  $('toast').hidden=true
+  $('rail').scrollTop=0
   dialog.close()
   row=job
   identify(job.case)
@@ -124,13 +126,16 @@ function highlight(){
 }
 function finding(f){
   const p=point(f)
-  const value=dia(f.before)+' <span>→</span> '+dia(f.after)
+  const moved=f.before&&f.after&&(Math.hypot(f.before.x_mm-f.after.x_mm,f.before.y_mm-f.after.y_mm)>.001)
+  const value=moved&&dia(f.before)===dia(f.after)?
+    '('+number(f.before.x_mm)+', '+number(f.before.y_mm)+') <span>→</span> ('+number(f.after.x_mm)+', '+number(f.after.y_mm)+')':
+    !f.before&&!f.after?'Expected '+dia(f.expected):dia(f.before)+' <span>→</span> '+dia(f.after)
   const explain=f.kind==='extra'&&f.before&&f.after&&f.before.x_mm===f.after.x_mm&&f.before.y_mm===f.after.y_mm?
   `This hole should remain at ${dia(f.before)} mm. It is ${number(Math.abs(f.after.diameter_mm-f.before.diameter_mm))} mm ${f.after.diameter_mm>f.before.diameter_mm?'wider':'narrower'} than requested.`:esc(f.explanation)
   return `<button class="finding ${tone(f)}" id="${esc(f.id)}" aria-pressed="false">
     <span class="row"><b>${esc(f.id)}</b><strong>${featureName(f)}</strong><span class="kind">${icon(f.kind==='matched'?'check':'warn',14)}${kinds[f.kind]}</span></span>
     <span class="value">${value} <small>mm</small></span>
-    <span class="detail">${explain}<span class="coords">${icon('target',14)} X ${number(p.x_mm)} &nbsp; Y ${number(p.y_mm)} &nbsp;·&nbsp; Through</span></span>
+    <span class="detail">${explain}<span class="coords">${icon('target',14)} X ${number(p.x_mm)} &nbsp; Y ${number(p.y_mm)} &nbsp;·&nbsp; ${!f.after?'Absent in revision':'Through'}</span></span>
   </button>`
 }
 function renderRail(replay=false){
@@ -220,7 +225,7 @@ function evidence(){
   <table><thead><tr><th>ID</th><th>Original</th><th>Revised</th></tr></thead><tbody>${r.matches.map(m=>`<tr><td>${esc(m.id)}</td><td>${format(m.before)}</td><td>${format(m.after)}</td></tr>`).join('')}</tbody></table>
   <p>${number(r.original.width_mm)} × ${number(r.original.length_mm)} × ${number(r.original.thickness_mm)} mm<br>Volume change ${number(r.revised.volume_mm3-r.original.volume_mm3)} mm³</p>
   <small>${esc(r.original.validation)} · Residual volumes ${r.original.residual_mm3.toPrecision(3)} and ${r.revised.residual_mm3.toPrecision(3)} mm³</small>`:esc(r.reason)}
-  <h3>File hashes · SHA-256</h3><code>${esc(row.case.original)}<br><br>${esc(row.case.revised)}</code>
+  <h3>File hashes · SHA-256</h3><small>Original</small><code>${esc(row.case.original)}</code><small>Revised</small><code>${esc(row.case.revised)}</code>
   <h3>Audit trail</h3>${row.audit.map(a=>`<p>${esc(a.event)} <small>${date(a.created_utc)}</small></p>`).join('')}
   ${button('Export report','download','dark')}`)
   $('download').onclick=exports

@@ -1,0 +1,51 @@
+name: Redline checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+          python -m playwright install --with-deps chromium
+      - name: Lint and type-check
+        run: |
+          ruff format --check api eval tests scripts
+          ruff check api eval tests scripts
+          npx --yes --package typescript@5.9.3 tsc -p web
+      - name: Exercise STEP measurement, API and evaluation
+        run: |
+          python -m pytest -q
+          python -m eval.run --suite dev --mode rules --limit 6 --out local/smoke.json
+          python -m eval.run --suite stress --mode rules --out local/stress.json
+          python -c "import json; s=json.load(open('local/stress.json'))['summary']; assert s['false_passes']==0 and s['unsupported_caught']==12 and s['true_passes']==16"
+      - name: Test staged production application
+        run: |
+          python -m scripts.build
+          cd dist/redline
+          python -m api example B local/probe
+          python -m api review local/probe > local/review.json
+          python -c "import json; r=json.load(open('local/review.json'))['result']; assert r['decision']=='HOLD' and r['findings'][0]['id']=='H2'"
+          PYTHONPATH=../.. python -m scripts.browser --out ../../local/screens
+      - name: Retain generated evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: review-smoke
+          path: |
+            local/screens
+            local/smoke.json
+            local/stress.json
+          if-no-files-found: warn

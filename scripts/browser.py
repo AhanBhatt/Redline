@@ -136,6 +136,7 @@ def exercise(browser, url, out):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path)
+    p.add_argument("--record", type=Path, help="Record the review workflow from a clean journal")
     args = p.parse_args()
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
@@ -163,7 +164,12 @@ def main():
                     time.sleep(0.1)
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(args=["--enable-unsafe-swiftshader"])
-                exercise(browser, url, args.out)
+                if args.record:
+                    from scripts.record import record
+
+                    record(browser, url, args.record)
+                else:
+                    exercise(browser, url, args.out)
                 browser.close()
             print("Browser journey passed.")
         finally:

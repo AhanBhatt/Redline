@@ -3,3 +3,5 @@
 *.webm binary
 *.gif binary
 *.woff2 binary
+*.ttf binary
+web/fonts/OFL*.txt -text -diff

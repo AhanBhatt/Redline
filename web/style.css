@@ -1,3 +1,6 @@
+@font-face{font-family:Inter;src:url(fonts/Inter.ttf) format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/Plex.ttf) format("truetype");font-weight:400 500;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/PlexBold.ttf) format("truetype");font-weight:600 700;font-display:swap}
 *{box-sizing:border-box}
 :root{--ink:#222729;--muted:#646c70;--line:#dadeda;--paper:#fff;--red:#dc4021;--mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;font:14px/1.48 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}
 body,h1,h2,h3,p,pre{margin:0}
@@ -89,9 +92,9 @@ mark{background:var(--badge);color:inherit;padding:2px 0;box-shadow:3px 0 var(--
 .finding{display:block;width:100%;border:1px solid #d9deda;padding:15px;text-align:left;font-weight:400;border-radius:10px;line-height:1.4}
 .finding .row{gap:9px}
 .finding b{font:600 13px var(--mono);color:var(--fg);background:var(--badge);padding:4px 6px;border-radius:5px}
-.finding strong{font-size:14px;font-weight:620;letter-spacing:-.12px}
+.finding strong{font-size:14px;font-weight:620;letter-spacing:-.22px}
 .kind{margin-left:auto;color:var(--fg);font-size:12px;font-weight:560;gap:4px}
-.value{font:500 16px/1.3 var(--mono);margin:10px 0 0 35px;gap:9px;letter-spacing:-.4px}
+.value{font:500 16px/1.3 var(--mono);margin:10px 0 0 35px;gap:9px;letter-spacing:-.4px;flex-wrap:wrap;overflow-wrap:anywhere}
 .value span,.value small{font-size:13px;color:#596266}
 .finding[aria-pressed=true],button.finding:hover{border-color:var(--linecolor);background:var(--tint)}
 .detail{display:none;font-size:13px;line-height:1.55;color:#454c4e;margin-top:12px}
@@ -190,5 +193,8 @@ th,td{padding:7px 4px;border-bottom:1px solid var(--line)}
  nav{gap:0}nav button{padding:7px}.kind{font-size:11px}.kind svg{display:none}
  #rail{padding-inline:15px}#tools button{padding:0 6px}
  .finding .row{gap:6px}
+}
+@media(max-width:420px),(min-width:801px) and (max-width:1400px){
+ .finding .row{gap:7px}.kind{font-size:11px}.kind svg{width:13px}.finding strong{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
