@@ -1,7 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
+
 import pytest
-from api.store import Store, Conflict
+
 from api.mock import deliver, receive
+from api.store import Conflict, Store
 
 
 def test_concurrency_and_recovery(tmp_path):

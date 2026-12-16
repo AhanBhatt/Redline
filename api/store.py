@@ -4,7 +4,7 @@ import hashlib
 import json
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
@@ -15,7 +15,7 @@ def uid():
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def sha(data):
@@ -216,15 +216,15 @@ class Store:
                 "INSERT INTO reviews VALUES(?,?,?,?,?,?,?)",
                 (review_id, rid, actor, action, reason, draft, now()),
             )
-            payload = dict(
-                project=case["project"],
-                revision=revision,
-                run_id=rid,
-                actor=actor,
-                action=action,
-                reason=reason,
-                draft=draft,
-            )
+            payload = {
+                "project": case["project"],
+                "revision": revision,
+                "run_id": rid,
+                "actor": actor,
+                "action": action,
+                "reason": reason,
+                "draft": draft,
+            }
             db.execute(
                 "INSERT INTO outbox VALUES(?,?,?,0,'pending',0)",
                 (key, review_id, json.dumps(payload)),
