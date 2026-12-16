@@ -30,10 +30,14 @@ def _profile(spec):
         return [(p, None) for p in [(-x, -y), (x, -y), (x, y), (-x, y)]]
     u, v = x - r, y - r
     return [
-        ((-u, -y), None), ((u, -y), (u, -v)),
-        ((x, -v), None), ((x, v), (u, v)),
-        ((u, y), None), ((-u, y), (-u, v)),
-        ((-x, v), None), ((-x, -v), (-u, -v)),
+        ((-u, -y), None),
+        ((u, -y), (u, -v)),
+        ((x, -v), None),
+        ((x, v), (u, v)),
+        ((u, y), None),
+        ((-u, y), (-u, v)),
+        ((-x, v), None),
+        ((-x, -v), (-u, -v)),
     ]
 
 
@@ -84,11 +88,15 @@ class _Writer:
 
     def extrude_loop(self, profile, low, high, inner=False):
         """Create shared rim edges and side faces with paired vertical seams."""
-        vertices = [[self.add(f"VERTEX_POINT('',{self.point((*p, z))})")
-                     for p, _ in profile] for z in (low, high)]
+        vertices = [
+            [self.add(f"VERTEX_POINT('',{self.point((*p, z))})") for p, _ in profile]
+            for z in (low, high)
+        ]
         seams = [
-            self.add(f"EDGE_CURVE('',{vertices[0][i]},{vertices[1][i]},"
-                     f"{self.line((*p, low), self.z)},.T.)")
+            self.add(
+                f"EDGE_CURVE('',{vertices[0][i]},{vertices[1][i]},"
+                f"{self.line((*p, low), self.z)},.T.)"
+            )
             for i, (p, _) in enumerate(profile)
         ]
         bottom, top = [], []
@@ -121,16 +129,25 @@ class _Writer:
         mm = self.add("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))")
         rad = self.add("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))")
         sr = self.add("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())")
-        tol = self.add(f"UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-07),{mm},"
-                       "'distance_accuracy_value','')")
-        context = self.add(f"(GEOMETRIC_REPRESENTATION_CONTEXT(3) "
-                           f"GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT(({tol})) "
-                           f"GLOBAL_UNIT_ASSIGNED_CONTEXT(({mm},{rad},{sr})) "
-                           "REPRESENTATION_CONTEXT('Context','3D'))")
-        shape = self.add(f"ADVANCED_BREP_SHAPE_REPRESENTATION('',({self.axis((0,0,0))},"
-                         f"{solid}),{context})")
-        app = self.add("APPLICATION_CONTEXT('core data for automotive mechanical design processes')")
-        self.add(f"APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,{app})")
+        tol = self.add(
+            f"UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-07),{mm},"
+            "'distance_accuracy_value','')"
+        )
+        context = self.add(
+            f"(GEOMETRIC_REPRESENTATION_CONTEXT(3) "
+            f"GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT(({tol})) "
+            f"GLOBAL_UNIT_ASSIGNED_CONTEXT(({mm},{rad},{sr})) "
+            "REPRESENTATION_CONTEXT('Context','3D'))"
+        )
+        shape = self.add(
+            f"ADVANCED_BREP_SHAPE_REPRESENTATION('',({self.axis((0, 0, 0))},{solid}),{context})"
+        )
+        app = self.add(
+            "APPLICATION_CONTEXT('core data for automotive mechanical design processes')"
+        )
+        self.add(
+            f"APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,{app})"
+        )
         pc = self.add(f"PRODUCT_CONTEXT('',{app},'mechanical')")
         product = self.add(f"PRODUCT('Part','Part','',({pc}))")
         formation = self.add(f"PRODUCT_DEFINITION_FORMATION('','',{product})")
@@ -138,12 +155,23 @@ class _Writer:
         definition = self.add(f"PRODUCT_DEFINITION('design','',{formation},{dc})")
         pds = self.add(f"PRODUCT_DEFINITION_SHAPE('','',{definition})")
         self.add(f"SHAPE_DEFINITION_REPRESENTATION({pds},{shape})")
-        return ("\n".join([
-            "ISO-10303-21;", "HEADER;", "FILE_DESCRIPTION(('Analytic solid'),'2;1');",
-            "FILE_NAME('part.step','2000-01-01T00:00:00',('Redline'),('Redline'),'Redline','Redline','');",
-            "FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));", "ENDSEC;", "DATA;",
-            *self.rows, "ENDSEC;", "END-ISO-10303-21;", "",
-        ])).encode("ascii")
+        return (
+            "\n".join(
+                [
+                    "ISO-10303-21;",
+                    "HEADER;",
+                    "FILE_DESCRIPTION(('Analytic solid'),'2;1');",
+                    "FILE_NAME('part.step','2000-01-01T00:00:00',('Redline'),('Redline'),'Redline','Redline','');",
+                    "FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));",
+                    "ENDSEC;",
+                    "DATA;",
+                    *self.rows,
+                    "ENDSEC;",
+                    "END-ISO-10303-21;",
+                    "",
+                ]
+            )
+        ).encode("ascii")
 
 
 def make_step(spec: dict) -> bytes:
@@ -158,7 +186,7 @@ def make_step(spec: dict) -> bytes:
         base = t - hole.get("depth_mm", t)
         if not 0 <= base < t or r <= 0:
             raise ValueError("Invalid hole dimensions")
-        bottom, top = writer.extrude_loop([((x+r, y), (x, y))], base, t, inner=True)
+        bottom, top = writer.extrude_loop([((x + r, y), (x, y))], base, t, inner=True)
         upper.append(writer.bound([(top[0], False)], inner=True))
         if base:
             writer.cap(base, [writer.bound([(bottom[0], True)])], True)

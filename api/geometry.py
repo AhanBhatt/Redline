@@ -19,6 +19,7 @@ def extract(data: bytes) -> dict:
     kernel = os.getenv("REDLINE_KERNEL", "analytic")
     if kernel == "occt":
         from .step_occt import verify
+
         result["residual_mm3"] = verify(data, result)
     elif kernel != "analytic":
         raise ValueError("Unknown geometry kernel")
@@ -27,6 +28,21 @@ def extract(data: bytes) -> dict:
 
 def _dist(a, b):
     return math.hypot(a["x_mm"] - b["x_mm"], a["y_mm"] - b["y_mm"])
+
+
+def _rotated(old, new, matches):
+    """A common rotation around the part origin is unsafe to report as edits."""
+    pairs = [
+        (complex(old[i]["x_mm"], old[i]["y_mm"]), complex(new[j]["x_mm"], new[j]["y_mm"]))
+        for i, j in matches.items()
+    ]
+    if len(pairs) < 2 or any(abs(abs(x) - abs(y)) > EPS_MM for x, y in pairs):
+        return False
+    x, y = max(pairs, key=lambda pair: abs(pair[0]))
+    if abs(x - y) <= EPS_MM or abs(y) <= EPS_MM or abs(x) <= EPS_MM:
+        return False
+    turn = (y / x) / abs(y / x)
+    return all(abs(a * turn - b) <= EPS_MM for a, b in pairs)
 
 
 def correspond(a: dict, b: dict) -> list[dict]:
@@ -57,12 +73,14 @@ def correspond(a: dict, b: dict) -> list[dict]:
             revised.remove(j)
     if original and revised:
         raise ValueError("Cannot distinguish moved holes from replacements or rotation")
+    if not original and not revised and _rotated(old, new, matches):
+        raise ValueError("Possible pattern rotation. Check the reference frame.")
     rows = []
     for i, before in enumerate(old):
         key = before["id"]
         after = dict(new[matches[i]], id=key) if i in matches else None
         rows.append(dict(id=key, before=before, after=after))
     for j in sorted(revised, key=lambda j: (-new[j]["y_mm"], new[j]["x_mm"])):
-        key = f"H{len(rows)+1}"
+        key = f"H{len(rows) + 1}"
         rows.append(dict(id=key, before=None, after=dict(new[j], id=key)))
     return rows
