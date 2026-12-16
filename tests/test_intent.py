@@ -276,3 +276,39 @@ def test_model_cannot_rename_an_extra_edit_as_unchanged(post):
     post.return_value = message([], "unchanged")
     with pytest.raises(ValueError):
         parse(NOTE, HOLES, "ollama")
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        "Would you please ream H5 out to 40 mm?",
+        "We need a new diameter of 40 mm for the center bore.",
+    ],
+)
+def test_anchored_proposals_preserve_whole_clause(post, note):
+    post.return_value = message([dict(VALID, quote=note)])
+    result = parse(note, HOLES, "ollama")
+    assert result["edits"][0]["quote"] in note
+    assert result["edits"][0]["target_mm"] == 40
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        "Would you please ream H5 out by 40 mm?",
+        "We might need an H5 diameter of 40 mm.",
+        "Open H5 up to 40 mm, add a chamfer.",
+        "We need H5 and H2 at 40 mm.",
+        "Don't machine H5 to 40 mm.",
+        "Please make H5 40 mm, replacing 33 mm.",
+        "Would you please cut H5 to 40 mm if approved?",
+        "Please use a 40 mm depth on H5.",
+    ],
+)
+def test_semantic_proposal_needs_unconditional_and_exclusive_support(post, note):
+    post.return_value = message([dict(VALID, quote=note)])
+    try:
+        result = parse(note, HOLES, "ollama")
+    except ValueError:
+        return
+    assert result["status"] == "ambiguous"

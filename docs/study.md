@@ -19,3 +19,13 @@ For this [second freeze](../reports/followup/freeze.json), a separate agent with
 | Generator | `ad3c321620a6cc276c579c8454d0595048f63812c699e9b373072e2a35567d94` |
 | Inputs | `07769dce34dafa5986aa0400c3a420ba0d9998f3bc6b4ec2a529e0e0c40af3f2` |
 | Keys | `d61e92f97cc2745f40c9045c2dfa69a3d9eb11442b005d8cc81c1e89ad568efc` |
+
+## Independent request set
+
+For the [third freeze](../reports/independent/freeze.json) we added a way to check a proposed single-hole edit against the source evidence when the deterministic grammar cannot parse a whole sentence. Unsupported edits and conflicting statements still require clarification. Another author working in an isolated agent context generated eight designs and 48 requests without seeing our software or earlier studies. The same internal authorship caveat and predeclared measures apply. This is the last comparison in this series. Preserve all three, including failures.
+
+| Predeclared file | SHA-256 |
+|---|---|
+| Generator | `e4b4e832712aa6f59847f933486d5f897f4fd7e707007ab56cb9a38f4b689807` |
+| Inputs | `fd62a2943eafe12d8998441dffcd3bfb635eeccad64a44023c4c2c2cb8f02170` |
+| Keys | `c4ebb40c5fa85c2a804db429b8c30ab65c6d5fca709cb37778e94e5e757ef5da` |
