@@ -1,0 +1,82 @@
+[
+  {
+    "settings": {
+      "model": "llama3.1:8b",
+      "version": "0.24.0",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_ctx": 4096,
+        "num_predict": 512
+      },
+      "prompt_hash": "71653ee03bb68bac85096f67bb72141cd2e0f02d649ada9fbe63e00b45cace5e",
+      "operations_hash": "55d27b356deaa8f9b78cc89e275bf0bb20ceac7d8e2b3b2642272c05b00c51e9",
+      "judge_hash": "b6d27fca03c97d368312bdbc5618b4e8e538a57a434c2160143a94ec6006affc"
+    },
+    "intent": {
+      "status": "edit",
+      "edits": [
+        {
+          "op": "move",
+          "id": "H1",
+          "quote": "Move H1 to (-49, 28) mm",
+          "tolerance_mm": 0,
+          "x_mm": -49.0,
+          "y_mm": 28.0
+        },
+        {
+          "op": "remove",
+          "id": "H2",
+          "quote": "Remove H2",
+          "tolerance_mm": 0
+        },
+        {
+          "op": "add",
+          "id": "NEW3",
+          "quote": "Add a 6 mm through hole at (0, 24) mm",
+          "target_mm": 6.0,
+          "tolerance_mm": 0.0,
+          "x_mm": 0.0,
+          "y_mm": 24.0
+        }
+      ],
+      "reason": "Explicit changes.",
+      "provider": "ollama",
+      "note": "Move H1 to (-49, 28) mm. Remove H2. Add a 6 mm through hole at (0, 24) mm.",
+      "constraint": ""
+    }
+  },
+  {
+    "settings": {
+      "model": "llama3.1:8b",
+      "version": "0.24.0",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_ctx": 4096,
+        "num_predict": 512
+      },
+      "prompt_hash": "71653ee03bb68bac85096f67bb72141cd2e0f02d649ada9fbe63e00b45cace5e",
+      "operations_hash": "55d27b356deaa8f9b78cc89e275bf0bb20ceac7d8e2b3b2642272c05b00c51e9",
+      "judge_hash": "b6d27fca03c97d368312bdbc5618b4e8e538a57a434c2160143a94ec6006affc"
+    },
+    "intent": {
+      "status": "edit",
+      "edits": [
+        {
+          "op": "diameter",
+          "id": "H1",
+          "quote": "Change the rear left mounting hole (H1) to a finished diameter of 12 mm for this revision",
+          "target_mm": 12.0,
+          "tolerance_mm": 0.0
+        }
+      ],
+      "reason": "Explicit changes.",
+      "provider": "ollama",
+      "note": "Change the rear left mounting hole (H1) to a finished diameter of 12 mm for this revision.",
+      "constraint": ""
+    }
+  }
+]

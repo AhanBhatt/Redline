@@ -1,6 +1,7 @@
 import json
 import time
 
+import pytest
 from fastapi.testclient import TestClient
 
 from api.geometry import make_step
@@ -117,3 +118,39 @@ def test_watch_invalid_then_correct(tmp_path):
     bundle(folder, meta, a, b)
     service.housekeeping()
     assert len(service.store.history()) == 1
+
+
+def test_solid_difference_reports_without_clearance(tmp_path, monkeypatch):
+    pytest.importorskip("cadquery")
+    monkeypatch.setenv("REDLINE_KERNEL", "occt")
+    shape = {
+        "width_mm": 90,
+        "length_mm": 70,
+        "thickness_mm": 8,
+        "corner_radius_mm": 0,
+        "holes": [{"x_mm": 0, "y_mm": 0, "diameter_mm": 10}],
+    }
+    before = make_step(shape)
+    shape["holes"][0]["depth_mm"] = 3
+    after = make_step(shape)
+    with TestClient(create_app(tmp_path)) as client:
+        added = client.post(
+            "/api/cases",
+            data={"project": "Volume probe", "revision": "B", "note": "Do not change any holes."},
+            files={"original": ("a.step", before), "revised": ("b.step", after)},
+        )
+        assert added.status_code == 200
+        run = client.post(f"/api/cases/{added.json()['id']}/runs", json={}).json()
+        record = wait(client, run["id"])
+        assert record["state"] == "done"
+        assert record["result"]["decision"] == "REVIEW"
+        assert record["result"]["solid_difference"]["added_mm3"] > 390
+        url = f"/api/runs/{run['id']}"
+        assert client.get(url + "/report.pdf").content.startswith(b"%PDF")
+        assert (
+            client.post(
+                url + "/reviews",
+                json={"revision": "B", "actor": "Buyer", "action": "approve", "reason": "Test"},
+            ).status_code
+            == 409
+        )
