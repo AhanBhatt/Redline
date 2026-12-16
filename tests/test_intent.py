@@ -278,6 +278,30 @@ def test_model_cannot_rename_an_extra_edit_as_unchanged(post):
         parse(NOTE, HOLES, "ollama")
 
 
+def test_live_operations_are_checked_against_each_source_clause(post):
+    note = "Move H1 to (-49, 28) mm. Remove H2. Add a 6 mm through hole at (0, 24) mm."
+    edits = [
+        dict(op="move", id="H1", clause=1, x_mm=-49, y_mm=28),
+        dict(op="remove", id="H2", clause=2),
+        dict(
+            op="add",
+            id="NEW",
+            clause=3,
+            target_mm=6,
+            x_mm=0,
+            y_mm=24,
+        ),
+    ]
+    post.return_value = message(edits)
+    intent = parse(note, HOLES, "ollama")
+    assert [edit["op"] for edit in intent["edits"]] == ["move", "remove", "add"]
+    assert intent["edits"][0]["quote"] == "Move H1 to (-49, 28) mm"
+    edits[0]["x_mm"] = -48
+    post.return_value = message(edits)
+    with pytest.raises(ValueError, match="disagrees with the note"):
+        parse(note, HOLES, "ollama")
+
+
 @pytest.mark.parametrize(
     "note",
     [

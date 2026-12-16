@@ -17,6 +17,8 @@ INVENTORY = [dict(id="H17", x_mm=-21, y_mm=13, diameter_mm=7.5)]
         "H17 should measure 9 mm in diameter.",
         "New diameter of H17: Ø9 mm.",
         "Kindly open H17 to 9 mm. No other changes needed.",
+        "Change the rear left hole (H17) to a finished diameter of 9 mm for this revision.",
+        "Could you please set H17 to 9 mm?",
     ],
 )
 def test_preserves_verbatim_evidence(text):
@@ -38,6 +40,9 @@ def test_preserves_verbatim_evidence(text):
         "Use 9 mm instead of 8 mm for H17.",
         "Keep the bore unchanged.",
         "Kindly open H17 to 9 mm and leave all holes as is.",
+        "Set the front right hole (H17) to 9 mm.",
+        "Should we set H17 to 9 mm?",
+        "Drill out H17 to 6 mm.",
     ],
 )
 def test_rejects_incomplete_or_conflicting_authority(text):
