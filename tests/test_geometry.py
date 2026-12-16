@@ -131,6 +131,13 @@ def test_unsupported_openings(holes, reason):
     "old,new",
     [
         (b".MILLI.", b".CENTI."),
+        (b"AUTOMOTIVE_DESIGN", b"UNRECOGNIZED"),
+        (b"HEADER;", b"HEADER;DATA;"),
+        (b"PRODUCT_DEFINITION_SHAPE", b"UNKNOWN_SHAPE"),
+        (b"FACE_BOUND(", b"FACE_OUTER_BOUND("),
+        (b"=(LENGTH_UNIT()", b"=INVALID(LENGTH_UNIT()"),
+        (b"=(GEOMETRIC_REPRESENTATION_CONTEXT", b"=INVALID(GEOMETRIC_REPRESENTATION_CONTEXT"),
+        (b"LENGTH_MEASURE(1.E-07)", b"LENGTH_MEASURE(0.02)"),
         (b"CYLINDRICAL_SURFACE", b"CONICAL_SURFACE"),
         (b"MANIFOLD_SOLID_BREP", b"BREP_WITH_VOIDS"),
         (b"ENDSEC;\nEND-ISO", b"#99999=MANIFOLD_SOLID_BREP('',#1);\nENDSEC;\nEND-ISO"),

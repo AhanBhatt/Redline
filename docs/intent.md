@@ -44,7 +44,7 @@ $env:REDLINE_MODE = "ollama"
 python -m eval.live
 ```
 
-For CPU inference, set `REDLINE_CPU=1` to request zero GPU layers and increase `REDLINE_TIMEOUT` from its 120-second default if needed. Check actual placement using `ollama ps`. The rules path runs entirely on CPU. No device inspection is required for either path.
+For CPU inference, set `REDLINE_CPU=1` to request zero GPU layers and increase `REDLINE_TIMEOUT` from its 120-second default if needed. Check actual placement using `ollama ps`. The [CPU-only probe](../reports/live-cpu.json) repeated the same three reviews. An additional check of the server's `/api/ps` endpoint confirmed a single loaded model with zero GPU allocation. The rules path runs entirely on CPU.
 
 The probe opens a temporary journal and processes three fresh synthetic STEP pairs. It prints model version, weight digest, settings, prompt fingerprints and measured outcomes. Use `--out local/probe.json` to retain a new report. The [recorded probe](../reports/live.json) includes startup in the first call. It measures a small integration exercise. For broader comparisons see the [direct judgment](../reports/validation-direct.json) and [structured extraction](../reports/validation-ollama.json) validation reports.
 

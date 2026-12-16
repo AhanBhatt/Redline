@@ -1,0 +1,53 @@
+name: Verify STEP interoperability
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cadquery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      REDLINE_KERNEL: occt
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+      - name: Install the optional CAD kernel
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libegl1 libglu1-mesa libxrender1
+          python -m pip install 'cadquery==2.6.1' 'cadquery-ocp==7.8.1.1.post1' 'pytest==8.3.5'
+          python -m pip check
+          python -c 'import cadquery, OCP; print(cadquery.__version__)'
+          mkdir -p local
+          python -m pip list --format=freeze > local/occt-packages.txt
+      - name: Check native import, reconstruction and round trip
+        run: |
+          python -m pytest -v --junitxml=local/occt.xml \
+            tests/test_geometry.py::test_bidirectional_cadquery_interoperability \
+            tests/test_geometry.py::test_mp104_measurements \
+            tests/test_geometry.py::test_flange_without_holes_and_rigid_rotation
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          cases = ET.parse("local/occt.xml").findall(".//testcase")
+          if len(cases) != 3 or any(case.find("skipped") is not None for case in cases):
+              raise SystemExit("All three kernel checks must execute.")
+          PY
+      - name: Retain test evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: occt-interoperability
+          path: |
+            local/occt.xml
+            local/occt-packages.txt
+          retention-days: 14
+          if-no-files-found: warn

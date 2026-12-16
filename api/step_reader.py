@@ -75,32 +75,47 @@ class Face:
     loops: list[list[Edge]]
 
 
+_SCHEMA = re.compile(
+    r"'(?:CONFIG_CONTROL_DESIGN|AUTOMOTIVE_DESIGN(?:_CC[12])?|"
+    r"AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF)(?:\s*\{[-\d\s]+\})?\s*'",
+    re.I,
+)
+
+
+def _mask(match):
+    """Keep a marker for a recognized schema. Discard labels and comments."""
+    if match[0][0] == "/":
+        return " "
+    return "'schema'" if _SCHEMA.fullmatch(match[0]) else "''"
+
+
 class _Graph:
     def __init__(self, data):
         _require(isinstance(data, bytes) and len(data) <= 16 * 1024 * 1024, "Invalid STEP size")
         text = data.decode("latin1").lstrip()
         # Remove quoted labels as tokens before treating ';', comments or '#'
         # structurally. Never interpret labels as measurements or instructions.
-        text = re.sub(
-            r"'(?:[^']|'')*'|/\*.*?\*/", lambda m: "''" if m[0][0] == "'" else "", text, flags=re.S
-        )
+        text = re.sub(r"'(?:[^']|'')*'|/\*.*?\*/", _mask, text, flags=re.S)
+        _require(not re.search(r"\d\s+\d", text), "Broken numeric token")
         text = "".join(text.upper().split())
-        _require(
-            text.startswith("ISO-10303-21;HEADER;")
-            and "FILE_SCHEMA(" in text
-            and text.endswith("ENDSEC;END-ISO-10303-21;"),
-            "Invalid STEP envelope",
-        )
+        _require(text.endswith("ENDSEC;END-ISO-10303-21;"), "Invalid STEP envelope")
         head, sep, body = text.partition("ENDSEC;DATA;")
         _require(
-            sep and not head.count("ENDSEC;") and head.endswith("FILE_SCHEMA((''));"),
-            "Expected a single STEP schema",
+            sep
+            and re.fullmatch(
+                r"ISO-10303-21;HEADER;FILE_DESCRIPTION\([^;]+\);FILE_NAME\([^;]+\);"
+                r"FILE_SCHEMA\(\('SCHEMA'\)\);",
+                head,
+            ),
+            "Expected a STEP header with a single AP203, AP214 or AP242 schema",
         )
         self.entities = {}
         self.index = defaultdict(list)
         self.edges = {}
         body = body.removesuffix("ENDSEC;END-ISO-10303-21;")
-        _require(body.endswith(";"), "Incomplete STEP data")
+        _require(
+            body.endswith(";") and body.count(";") <= 100_000, "Incomplete or oversized STEP data"
+        )
         self.used = set()
         for row in body.split(";")[:-1]:
             m = re.fullmatch(r"(#\d+)=([A-Z_0-9]*)\((.*)\)", row)
@@ -164,14 +179,55 @@ class _Graph:
             _require(abs(sum(a * b for a, b in zip(z, x))) < TOL, "Non-orthogonal axes")
         return self.vector(point), z
 
+    def units(self, context):
+        kind, raw = self.entities[context]
+        units = re.findall(r"GLOBAL_UNIT_ASSIGNED_CONTEXT\((\([#\d,]+\))\)", raw)
+        _require(
+            not kind and len(units) == 1 and "GEOMETRIC_REPRESENTATION_CONTEXT(3)" in raw,
+            "Missing or ambiguous 3D STEP units",
+        )
+        lengths = []
+        for key in _refs(units[0]):
+            tag, declaration = self.entities[key]
+            _require(not tag, "Invalid unit declaration")
+            if "LENGTH_UNIT()" in declaration or ".METRE." in declaration:
+                lengths.append(key)
+        _require(
+            len(lengths) == 1
+            and self.entities[lengths[0]][1]
+            == "LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.)",
+            "Expected explicit millimetres in the STEP representation",
+        )
+        if "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT" in raw:
+            uncertainty = re.findall(r"GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT\(\((#\d+)\)\)", raw)
+            _require(len(uncertainty) == 1, "Ambiguous STEP uncertainty")
+            entity, value = self.entities[uncertainty[0]]
+            measure = re.fullmatch(r"LENGTH_MEASURE\(([^()]+)\),(#\d+),[^,]+,[^,]+", value)
+            _require(
+                entity == "UNCERTAINTY_MEASURE_WITH_UNIT"
+                and measure
+                and measure[2] == lengths[0]
+                and 0 <= _num(measure[1]) <= 0.001,
+                "STEP uncertainty is inconsistent or exceeds the 0.001 mm comparison limit",
+            )
+
     def shell(self):
         solid = self.one("MANIFOLD_SOLID_BREP")
         _, shell = self.get(solid, "MANIFOLD_SOLID_BREP")
         _require(shell == self.one("CLOSED_SHELL"))
         representation = self.one("ADVANCED_BREP_SHAPE_REPRESENTATION")
-        _, represented = self.get(
+        shape, represented = self.get(
             self.one("SHAPE_DEFINITION_REPRESENTATION"), "SHAPE_DEFINITION_REPRESENTATION"
         )
+        _, _, definition = self.get(shape, "PRODUCT_DEFINITION_SHAPE")
+        _, _, formation, _ = self.get(definition, "PRODUCT_DEFINITION")
+        product = self.get(
+            formation,
+            "PRODUCT_DEFINITION_FORMATION",
+            "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE",
+        )[2]
+        for ref in _refs(self.get(product, "PRODUCT")[3]):
+            self.get(ref, "PRODUCT_CONTEXT", "MECHANICAL_CONTEXT")
         _require(represented == representation, "Indirect or transformed shape representation")
         _, items, context = self.get(representation, "ADVANCED_BREP_SHAPE_REPRESENTATION")
         _require(_refs(items).count(solid) == 1 and len(_refs(items)) <= 2)
@@ -185,19 +241,7 @@ class _Graph:
                     and (tangent == "$" or _near(self.vector(tangent, True), (1, 0, 0))),
                     "Transformed representation",
                 )
-        raw = self.entities[context][1]
-        units = re.findall(r"GLOBAL_UNIT_ASSIGNED_CONTEXT\((\([#\d,]+\))\)", raw)
-        _require(
-            len(units) == 1 and "GEOMETRIC_REPRESENTATION_CONTEXT(3)" in raw,
-            "Missing or ambiguous 3D STEP units",
-        )
-        lengths = [
-            self.entities[r][1] for r in _refs(units[0]) if "LENGTH_UNIT()" in self.entities[r][1]
-        ]
-        _require(
-            lengths == ["LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.)"],
-            "Expected explicit millimetres in the STEP representation",
-        )
+        self.units(context)
         _, ids = self.get(shell, "CLOSED_SHELL")
         faces = _refs(ids)
         _require(
@@ -269,7 +313,10 @@ class _Graph:
 
     def face(self, key):
         _, bounds, surface, sense = self.get(key, "ADVANCED_FACE")
-        loops = [self.loop(r) for r in _refs(bounds)]
+        refs = _refs(bounds)
+        outer = [i for i, r in enumerate(refs) if self.entities[r][0] == "FACE_OUTER_BOUND"]
+        _require(len(outer) <= 1, "Multiple outer bounds on one face")
+        loops = [self.loop(r) for r in refs]
         fields = self.get(surface, "PLANE", "CYLINDRICAL_SURFACE")
         origin, axis = self.axis(fields[1])
         radius = 0
@@ -279,6 +326,9 @@ class _Graph:
             _require(radius > TOL and math.hypot(*axis[:2]) <= TOL, "Tilted cylinder")
         else:
             _require(len(fields) == 2)
+            if outer and math.hypot(*axis[:2]) <= TOL:
+                positive = _bool(sense) == (axis[2] > 0)
+                _require((_area(loops[outer[0]]) > 0) == positive, "Incorrect outer bound winding")
         return Face(origin, axis, _bool(sense), radius, loops)
 
 
