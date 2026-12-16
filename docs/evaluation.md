@@ -104,3 +104,7 @@ Eight compatible STEP pairs ran three times each at `06c1d2b`. Each tool receive
 caddiff read the equal-volume exchange as unchanged in each trial. It correctly detected the small diameter change on this workload. CADelta matched Redline's decision accuracy. Redline's median command latency was lower. Required CAD output, visualization and startup contribute to the differences.
 
 The [Windows diagnostic](../reports/comparison-windows.json) also matched 24/24 for both Redline and CADelta. caddiff was installed there without a working FreeCAD backend, so its failed Windows executions supply no accuracy or timing comparison.
+
+The [release-source repeat](https://github.com/AhanBhatt/Redline/actions/runs/49792423600) used the same inputs and reproduced the same decisions. Its p50/p95 were 62.28/64.21 ms for Redline, 780.51/798.48 ms for CADelta and 293.27/14,837.17 ms for caddiff. Report these as a separate run because runner timings vary. [Repeat trial data](../reports/comparison-release-linux.json)
+
+A `cProfile` run of the 144-case development suite on release sources spent 2.40 of 3.11 seconds in STEP measurement across 288 reads, including 1.55 seconds reconstructing shell faces. This is instrumented Python time. It excludes the separate CLI startup and says nothing about isolated competitor geometry kernels. To reproduce, use `python -m cProfile -o local/geometry.prof -m eval.run --suite dev --mode rules --out local/profile-run.json`.

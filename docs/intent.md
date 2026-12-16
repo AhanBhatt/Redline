@@ -50,6 +50,8 @@ The probe opens a temporary journal and processes three fresh synthetic STEP pai
 
 ## Add an adapter
 
+The release [live probe](../reports/release-live.json) verified B, C and the unspecified diameter. The [compound operation probe](../reports/release-operations.json) recorded a move, a removal and an addition in one request. The numbered clause supplied by the model resolves to the original words. Redline verifies the operation, feature ID and dimensions before recording the full literal clause as evidence.
+
 1. Implement a fresh request using the equivalent of `_chat(PROMPT, Extraction, data)` in [predict.py](../api/predict.py). Pass only the original whitelisted inventory and note. For explicit compound operations the reader uses `OperationExtraction`, which binds each typed edit to a numbered clause. The clause text comes from the same note.
 2. Validate the response with `Extraction.model_validate_json`, then use `_ground` to check content and coverage. Fail with `ValueError` on transport or schema errors. Surface an uncertain reading as an ambiguous intent.
 3. Register the provider in `parse`, the run schema, the CLI and the UI. Include the model revision in cache and evaluation settings. Keep `reconcile` independent of the model.
