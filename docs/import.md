@@ -4,7 +4,7 @@ Run a single service process on loopback. The application serves its own static 
 
 ## Browser and API
 
-Open **New review**, choose a project and a unique revision label, drop one file on each upload area and supply the request. Select a reader, then compare. The sample workspace uses a reserved project prefix so opening a demo cannot retire a real project. For a repeat submission with the same project, file bytes and trimmed note, the original case ID is returned. Within a project, each distinct import supersedes the previous case in arrival order. A project should identify one original part and baseline. Both B and C must be compared to that original.
+Open **New review**, choose a project and a unique revision label, drop one file on each upload area and supply the request. Select a reader, then compare. The sample workspace uses a reserved project prefix so opening a demo cannot retire a real project. Repeating a submission with the same project, revision, file bytes and trimmed note returns the existing case. A new revision label creates a new case even if the files and note are identical. Within a project, each new revision supersedes the previous case in arrival order. A project should identify one original part and baseline. Both B and C must be compared to that original.
 
 Open [interactive API documentation](http://127.0.0.1:8000/docs) while the service is running. The import endpoint accepts JSON or multipart fields. This command runs the demonstration without a model.
 
@@ -48,7 +48,7 @@ Run `python -m api example B local/example` to generate a complete example. To s
 }
 ```
 
-The watcher scans every second. A hash mismatch or missing file leaves the marker in place and displays the offending file in History. Restore the missing bytes and correct the manifest. A successful import renames the marker to `imported.json`. Replaying identical contents returns the same case. The CLI uses the same validation with `python -m api review local/example --mode rules`. It writes JSON to stdout and returns 1 for a failed analysis. Inspect the recommendation even on exit 0. Use a separate data directory when benchmarking concurrently with a running service.
+The watcher scans every second. A hash mismatch or missing file leaves the marker in place and displays the offending file in History. Restore the missing bytes and correct the manifest. A successful import renames the marker to `imported.json`. Replaying the same manifest and files returns the same case. The CLI uses the same validation with `python -m api review local/example --mode rules`. It writes JSON to stdout and returns 1 for a failed analysis. Inspect the recommendation even on exit 0. Use a separate data directory when benchmarking concurrently with a running service.
 
 ## Runtime controls
 

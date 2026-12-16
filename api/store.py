@@ -34,6 +34,8 @@ def one(db, sql, *params):
 
 
 class Store:
+    CASE_COLUMNS = "id, project, revision, source_hash, original, revised, note, created_utc, state"
+
     def __init__(self, root):
         self.root = Path(root)
         self.blobs = self.root / "blobs"
@@ -44,7 +46,7 @@ class Store:
             CREATE TABLE IF NOT EXISTS cases(
               id TEXT PRIMARY KEY, project TEXT, revision TEXT, source_hash TEXT,
               original TEXT, revised TEXT, note TEXT, created_utc TEXT, state TEXT,
-              UNIQUE(project,source_hash), UNIQUE(project,revision));
+              UNIQUE(project,revision));
             CREATE TABLE IF NOT EXISTS runs(
               id TEXT PRIMARY KEY, case_id TEXT REFERENCES cases, config_hash TEXT,
               config TEXT, state TEXT, created_utc TEXT, elapsed_ms INTEGER, result TEXT);
@@ -60,6 +62,38 @@ class Store:
               run_id TEXT REFERENCES runs, event TEXT, created_utc TEXT);
             CREATE INDEX IF NOT EXISTS history ON runs(case_id);
             """)
+        self._allow_identical_reissues()
+
+    def _allow_identical_reissues(self):
+        # Existing journals had a UNIQUE(project, source_hash) constraint.
+        # Retain rowids (history order), content hashes and all dependent records.
+        with self.db() as db:
+            db.execute("PRAGMA foreign_keys=OFF")
+            db.execute("BEGIN IMMEDIATE")
+            unique_keys = {
+                tuple(
+                    column["name"]
+                    for column in db.execute("SELECT * FROM pragma_index_info(?)", (index["name"],))
+                )
+                for index in db.execute("PRAGMA index_list(cases)").fetchall()
+                if index["unique"]
+            }
+            if ("project", "source_hash") not in unique_keys:
+                return
+            db.execute("""
+                CREATE TABLE cases_reissue (
+                    id TEXT PRIMARY KEY, project TEXT, revision TEXT, source_hash TEXT,
+                    original TEXT, revised TEXT, note TEXT, created_utc TEXT, state TEXT,
+                    UNIQUE(project,revision))
+                """)
+            columns = self.CASE_COLUMNS
+            db.execute(
+                f"INSERT INTO cases_reissue(rowid, {columns}) SELECT rowid, {columns} FROM cases"
+            )
+            db.execute("DROP TABLE cases")
+            db.execute("ALTER TABLE cases_reissue RENAME TO cases")
+            if db.execute("PRAGMA foreign_key_check").fetchone():
+                raise sqlite3.IntegrityError("Journal migration failed its foreign key check")
 
     @contextmanager
     def db(self, write=False):
@@ -79,13 +113,11 @@ class Store:
         key = sha((a + b + note).encode())
         with self.db(True) as db:
             found = db.execute(
-                "SELECT * FROM cases WHERE project=? AND source_hash=?", (project, key)
+                "SELECT * FROM cases WHERE project=? AND revision=?", (project, revision)
             ).fetchone()
             if found:
-                return dict(found)
-            if db.execute(
-                "SELECT id FROM cases WHERE project=? AND revision=?", (project, revision)
-            ).fetchone():
+                if found["source_hash"] == key:
+                    return dict(found)
                 raise Conflict("Revision already exists. Choose a new revision identifier.")
             for digest, data in ((a, original), (b, revised)):
                 dst = self.blobs / digest

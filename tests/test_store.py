@@ -56,3 +56,26 @@ def test_queue_limit(tmp_path):
         store.schedule(store.ingest(str(i), "R", "note", b"a", b"b")["id"], {})
     with pytest.raises(OverflowError):
         store.schedule(store.history()[0]["id"], {"other": True})
+
+
+def test_identical_reissue_after_migrating_journal(tmp_path):
+    legacy = Store(tmp_path)
+    with legacy.db(True) as db:
+        db.execute("CREATE UNIQUE INDEX legacy_source ON cases(project, source_hash)")
+    first = legacy.ingest("P", "B", "keep", b"same", b"same")
+    run = legacy.schedule(first["id"], {})
+    legacy.transition(run, "queued", "done", {"decision": "PASS"})
+    assert legacy.review(run, "B", "A", "approve", "verified", "", None)
+
+    store = Store(tmp_path)
+    assert store.history()[0]["id"] == first["id"]
+    assert store.run(run)["reviews"][0]["action"] == "approve"
+    reissued = store.ingest("P", "C", "keep", b"same", b"same")
+    assert reissued["id"] != first["id"]
+    assert reissued["source_hash"] == first["source_hash"]
+    assert store.ingest("P", "C", "keep", b"same", b"same") == reissued
+    assert store.ingest("P", "B", "keep", b"same", b"same")["state"] == "superseded"
+    with pytest.raises(Conflict):
+        store.ingest("P", "C", "keep", b"same", b"different")
+    with pytest.raises(Conflict):
+        store.review(run, "B", "A", "approve", "stale", "", None)
