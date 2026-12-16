@@ -6,3 +6,4 @@
 *.ttf binary
 web/fonts/OFL*.txt -text -diff
 reports/followup/generate.py -text
+reports/independent/generate.py -text

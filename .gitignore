@@ -32,3 +32,4 @@ test-results/
 .DS_Store
 Thumbs.db
 reports/followup/*.jsonl
+reports/independent/*.jsonl
