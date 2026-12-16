@@ -7,3 +7,15 @@ Primary outcomes are false PASS out of 32, true PASS out of 16, macro-F1 and the
 The [declaration](../reports/freeze.json) records the code digest, model, prompt digests, thresholds via source, and inference settings before opening the reserved scoring files. The [protocol](evaluation.md) describes the ordering, timing and scoring rules. The starter generator exposes its note templates in source code. These are separate designs with reserved labels, not a blind external study. No labels or benchmark identifiers enter request extraction.
 
 Before freezing, we hardened STEP metadata checks and corrected the interpretation of a prohibited size accompanied by an explicit global instruction to retain dimensions. That change followed four stress-suite errors. The [repeat measurement](../reports/regression-stress.json) on the same stress suite is a regression check, with 72/72 correct. Keep the original 68/72 result for comparison. After this freeze, reserve any further changes to the measured pipeline for a future study with new data.
+
+## Follow-up declaration
+
+After closing the initial study, we added complete-clause normalization for spelling variants, polite commands, reordered dimensions, engineering arrows and explicit retention of all features. We used separately authored minimal contrasts for development. We did not rerun or tune on the reserved cases.
+
+For this [second freeze](../reports/followup/freeze.json), a separate agent with no access to the parser, previous examples or scores authored eight new designs and 48 requests with the same six categories. This is an internal synthetic test. The authors shared a model family and task definition. The input and answer files were kept out of the implementation context until the freeze. Compare the same methods and report the same denominators as above. Do not pool these results or attribute a change in accuracy across different samples to the new parser alone.
+
+| Predeclared file | SHA-256 |
+|---|---|
+| Generator | `ad3c321620a6cc276c579c8454d0595048f63812c699e9b373072e2a35567d94` |
+| Inputs | `07769dce34dafa5986aa0400c3a420ba0d9998f3bc6b4ec2a529e0e0c40af3f2` |
+| Keys | `d61e92f97cc2745f40c9045c2dfa69a3d9eb11442b005d8cc81c1e89ad568efc` |

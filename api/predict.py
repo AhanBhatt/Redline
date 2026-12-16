@@ -166,10 +166,86 @@ def _clean(text):
     return " ".join(text.lower().replace("−", "-").replace("⌀", "ø").split())
 
 
+def _normalize_instruction(clause):
+    """Normalize spelling and ordering, retaining the original quote separately.
+
+    Every rewrite is either lexical or a full clause match. In particular never
+    strip an unknown preamble, exception, approval condition or trailing edit.
+    """
+    text = _clean(clause)
+    text = re.sub(r"^(?:please|kindly) +", "", text)
+    text = re.sub(r"\bmillimet(?:er|re)s?\b", "mm", text)
+    text = re.sub(r"\b(?:hole|bore|opening) (" + ID + r")\b", r"\1", text)
+    text = re.sub(r"\b(" + ID + r") (?:hole|bore|opening)\b", r"\1", text)
+    text = re.sub(r"\b(?:center|centre) (?:through |main )?bore\b", "center bore", text)
+    text = re.sub(r"\b((?:rear|front|back)[ -](?:right|left))[- ]hand\b", r"\1", text)
+    text = re.sub(r"\b(?:bolt|fixing|clearance) hole\b", "hole", text)
+    text = re.sub(r"\b(?:dia|diam)\b", "diameter", text)
+    text = re.sub(r"\b(?:bore out|open|grow) (?!up )", "enlarge ", text)
+    text = re.sub(r"^(?:ream|drill out|update|make|bring|adjust) (?!no )", "set ", text)
+    text = re.sub(
+        r"^((?:set|change|increase|reduce) (?:only )?(?:the )?)diameter (?:on|for) ",
+        r"\1diameter of ",
+        text,
+    )
+    text = re.sub(r" to (?:a )?(?:(?:final|finished|new) )?diameter of ", " to ", text)
+    text = re.sub(r"(?<=mm) (?:in diameter|diameter|dia)$", "", text)
+    text = re.sub(r" (?:alone|only) to ", " to ", text) + (
+        " only" if re.search(r" (?:alone|only) to ", text) else ""
+    )
+    if m := re.fullmatch(
+        rf"(?:new |final |finished )?diameter (?:for|of) (?:the )?({REF})(?: is| shall be| should be| must be|:| =) (.+)",
+        text,
+    ):
+        return f"set {m[1]} to {m[2]}"
+    if m := re.fullmatch(
+        rf"(?:set |change )?(?:the )?({REF})(?: diameter)?(?: needs to be| is to be| to be| needs to measure| needs a diameter of| should measure| shall measure| must measure|:) (.+)",
+        text,
+    ):
+        return f"set {m[1]} to {m[2]}"
+    if m := re.fullmatch(
+        rf"(?:use|specify|fit) (?:a )?(.+?) (?:for|on|at) (?:the )?({REF})( only)?", text
+    ):
+        return f"set {m[2]} to {m[1]}{m[3] or ''}"
+    if m := re.fullmatch(
+        rf"(?:change|revise|update|set) (?:the )?({REF})(?: diameter)? (?:from )?(ø? *{NUM}(?: *mm)?) *(?:->|→) (.+)",
+        text,
+    ):
+        return f"set {m[1]} from {m[2]} to {m[3]}"
+    if m := re.fullmatch(
+        rf"(?:the )?({REF})(?: diameter)? (?:is to|must|should|shall) be (enlarged|increased|reduced|changed|set) (.+)",
+        text,
+    ):
+        verb = {"enlarged": "enlarge", "increased": "increase", "reduced": "reduce"}.get(
+            m[2], "set"
+        )
+        return f"{verb} {m[1]} {m[3]}"
+    return text
+
+
+_SCOPE = r"(?:(?:all |the |all the )?(?:original |existing |current )?(?:holes|bores|dimensions|diameters|hole sizes|hole diameters|bore sizes|geometry|part|design|model|everything)|every (?:hole|bore|dimension|diameter))"
+_PRESERVE = r"(?:unchanged|as[- ]is|as (?:drawn|supplied|before|originally supplied)|the same|intact|untouched)"
+_KEEP_ALL = re.compile(
+    rf"(?:leave|keep|retain) {_SCOPE} {_PRESERVE}"
+    rf"|{_SCOPE} (?:must |should |shall |to )?(?:stay|remain|be) {_PRESERVE}"
+    rf"|(?:make )?no (?:(?:physical|geometry|geometric|dimensional|design|hole|diameter|size) )?(?:changes?|modifications?|edits?)(?: (?:needed|required|requested|allowed|permitted|please|to {_SCOPE}))?"
+    rf"|(?:retain|preserve) (?:the |all )?(?:original|existing|current) (?:geometry|dimensions|diameters|hole diameters|hole sizes)"
+)
+_OTHER = re.compile(
+    rf"(?:keep|leave) (?:the rest|everything else|all other (?:dimensions|holes|features|diameters|bores)) {_PRESERVE}"
+    rf"|(?:the rest|everything else|all other (?:dimensions|holes|features|diameters|bores)) (?:must |should |shall )?(?:stay|remain|be) {_PRESERVE}"
+    r"|no other (?:changes|modifications|edits)(?: needed|required| allowed)?"
+)
+
+
 def _clauses(note):
     return [
         s.strip()
-        for s in re.split(r"(?<!\d)\.(?!\d)|\.(?=\s|$)|;|\n|,? +and +", note, flags=re.I)
+        for s in re.split(
+            r"(?<!\d)\.(?!\d)|\.(?=\s|$)|;|\n|,? +and +|, *(?=(?:please |no other |keep |leave |all other |everything else ))",
+            note,
+            flags=re.I,
+        )
         if s.strip()
     ]
 
@@ -182,8 +258,8 @@ def _rules(note, inventory):
     mounts_fixed = False
     prohibited = []
     for clause in _clauses(note):
-        text = _clean(clause)
-        if re.fullmatch(UNCHANGED, text):
+        text = _normalize_instruction(clause)
+        if re.fullmatch(UNCHANGED, text) or _KEEP_ALL.fullmatch(text):
             unchanged = True
             continue
         if text.startswith("do not ") and (m := DIAMETER.fullmatch(text[7:])):
@@ -197,7 +273,7 @@ def _rules(note, inventory):
                 raise Unclear("The hole count disagrees with the original.")
             unchanged = True
             continue
-        if m := re.fullmatch(CONSTRAINT, text):
+        if re.fullmatch(CONSTRAINT, text) or _OTHER.fullmatch(text):
             constraints.append(clause)
             if "mounting" in text:
                 mounts_fixed = True
