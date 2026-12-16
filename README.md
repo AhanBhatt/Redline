@@ -6,7 +6,7 @@ The buyer asked for a larger center bore. The supplier delivered it and enlarged
 
 ![Ten seconds in Redline showing the H2 cut, cross-section and correction draft](docs/media/demo.gif)
 
-[Watch the 60-second walkthrough](docs/media/walkthrough.webm) · [Read the measured results](docs/results.md) · [Check supported geometry](docs/geometry.md)
+[Download v1.0.0](https://github.com/AhanBhatt/Redline/releases/tag/v1.0.0) · [Watch the 60-second walkthrough](docs/media/walkthrough.webm) · [Read the measured results](docs/results.md) · [Check supported geometry](docs/geometry.md)
 
 ## Run locally
 
@@ -87,7 +87,7 @@ The numerical gate is 0.001 mm. A specified diameter tolerance such as ±0.2 mm 
 
 ## What worked and what failed
 
-On the initial frozen set, the geometry reader recovered **48 of 48** observed edit sets. The hybrid reader issued **0 false passes out of 32**, accepted just **5 of 16** valid revisions and held **1 of 8** extra-change cases. The direct model judge correctly classified **32 of 48** revisions versus **15 of 48** for hybrid. The direct judge remains an evaluation control. In the latest separately authored set, hybrid got **9 of 48** decisions right and cleared **0 of 16** acceptable revisions. The direct judge got **34 of 48** right but passed one revision with an unauthorized change. Use short, explicit instructions and check the evidence.
+On the initial frozen set, the geometry reader recovered **48 of 48** observed edit sets. The hybrid reader issued **0 false passes out of 32**, accepted just **5 of 16** valid revisions and held **1 of 8** extra-change cases. The direct model judge correctly classified **32 of 48** revisions versus **15 of 48** for hybrid. The direct judge remains an evaluation control. In the release-source study, hybrid asked for clarification on every case and got **8 of 48** decisions right. The direct judge got **40 of 48** right and passed one revision with an unauthorized change. Use short, explicit instructions and check the evidence.
 
 An early rules reader asked for clarification when the note explicitly prohibited the supplier’s H1 enlargement. That error appeared on four stress designs. The corrected reader got all four right on replay. [AI comparisons and raw results](docs/results.md)
 

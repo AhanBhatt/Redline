@@ -33,3 +33,4 @@ test-results/
 Thumbs.db
 reports/followup/*.jsonl
 reports/independent/*.jsonl
+reports/release-study/*.jsonl

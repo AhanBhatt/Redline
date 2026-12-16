@@ -1,0 +1,69 @@
+{
+  "settings": {
+    "model": "gemma3:12b",
+    "version": "0.24.0",
+    "digest": "f4031aab637d1ffa37b42570452ae0e4fad0314754d17ded67322e4b95836f8a",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 512
+    },
+    "prompt_hash": "71653ee03bb68bac85096f67bb72141cd2e0f02d649ada9fbe63e00b45cace5e",
+    "operations_hash": "55d27b356deaa8f9b78cc89e275bf0bb20ceac7d8e2b3b2642272c05b00c51e9",
+    "judge_hash": "b6d27fca03c97d368312bdbc5618b4e8e538a57a434c2160143a94ec6006affc"
+  },
+  "seed": 764119,
+  "prompt": "Write six realistic, distinct supplier change requests for a buyer.\nUse only the supplied brief for each note. Convey every requirement in that brief and add no technical facts.\nVary word order and phrasing naturally. Use explicit mm or millimetres for values.\nThe target field is a FINAL diameter, never an increment. The named ID identifies one existing hole.\nFor ambiguous, ask for an enlargement of the stated hole, without specifying any final size.\nFor unchanged, explicitly request that every existing geometric feature be preserved.\nUse no greetings, signatures, sample IDs or comments about the study. Return only the six notes as JSON.",
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "match": {
+        "maxLength": 400,
+        "minLength": 6,
+        "title": "Match",
+        "type": "string"
+      },
+      "extra": {
+        "maxLength": 400,
+        "minLength": 6,
+        "title": "Extra",
+        "type": "string"
+      },
+      "missing": {
+        "maxLength": 400,
+        "minLength": 6,
+        "title": "Missing",
+        "type": "string"
+      },
+      "wrong": {
+        "maxLength": 400,
+        "minLength": 6,
+        "title": "Wrong",
+        "type": "string"
+      },
+      "ambiguous": {
+        "maxLength": 400,
+        "minLength": 6,
+        "title": "Ambiguous",
+        "type": "string"
+      },
+      "unchanged": {
+        "maxLength": 400,
+        "minLength": 6,
+        "title": "Unchanged",
+        "type": "string"
+      }
+    },
+    "required": [
+      "match",
+      "extra",
+      "missing",
+      "wrong",
+      "ambiguous",
+      "unchanged"
+    ],
+    "title": "Notes",
+    "type": "object"
+  }
+}

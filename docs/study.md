@@ -29,3 +29,14 @@ For the [third freeze](../reports/independent/freeze.json) we added a way to che
 | Generator | `e4b4e832712aa6f59847f933486d5f897f4fd7e707007ab56cb9a38f4b689807` |
 | Inputs | `fd62a2943eafe12d8998441dffcd3bfb635eeccad64a44023c4c2c2cb8f02170` |
 | Keys | `c4ebb40c5fa85c2a804db429b8c30ab65c6d5fca709cb37778e94e5e757ef5da` |
+
+## Release-source request set
+
+The [release freeze](../reports/release-study/freeze.json) and [generator](../scripts/fresh_study.py) were committed at `5c71532` before authoring. A separate local model received eight scenario briefs with feature IDs and dimensions. It had no access to the reader, candidate geometry, previous cases or scores. It authored six buyer requests per design. The assembler applied the predefined revisions and labels. [Authoring prompt and environment](../reports/release-study/author.json)
+
+The labels express the intended scenario in each brief. A post-run check identified RL-020, where the author said “the specified hole” without naming one, and RL-022 and RL-038, where the language about preserving all features was unclear. We kept the declared keys and report the full scores alongside these flaws. This synthetic study does not establish how reviewers write or interpret real purchase notes.
+
+| File | SHA-256 |
+|---|---|
+| Assembled inputs | `f4b4324f3131410c71cf47d7f97f37192780300f3f5216a0db8005c8745f256f` |
+| Assembled keys | `2c99ac917f1e76a4ba2f69930df2212c38e8b4b9d609d6ebae42005149aabd4c` |

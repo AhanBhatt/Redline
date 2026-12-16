@@ -1,0 +1,8 @@
+{
+  "match": "Please adjust the diameter of hole ID H3 to a final dimension of 13mm. Preserve all other existing geometric features.",
+  "extra": "Modify hole ID H3 to achieve a final diameter of 13mm, ensuring no other features are altered.",
+  "missing": "The diameter of hole ID H3 needs to be changed to a final size of 13mm. Maintain all other existing geometry.",
+  "wrong": "Correct the diameter of hole ID H3 to a final dimension of 13mm. Please ensure all other features remain unchanged.",
+  "ambiguous": "Could you please enlarge hole ID H3? Further details regarding the target size will follow.",
+  "unchanged": "It is essential that all existing geometric features remain exactly as they were originally supplied."
+}

@@ -1,0 +1,8 @@
+{
+  "match": "Please reduce the diameter of hole ID H2 to a final dimension of 9mm. Preserve all other existing geometric features.",
+  "extra": "The final diameter of hole ID H2 must be 9mm. Ensure all other geometry remains unchanged.",
+  "missing": "Please adjust hole ID H2 to a final diameter of 9mm, maintaining all other existing geometry.",
+  "wrong": "Correct hole ID H2 to a final diameter of 9mm. All other geometric features must be preserved as supplied.",
+  "ambiguous": "Could you please enlarge hole ID H2? Further details regarding the desired size will follow.",
+  "unchanged": "Request that all existing geometric features are maintained exactly as originally supplied."
+}

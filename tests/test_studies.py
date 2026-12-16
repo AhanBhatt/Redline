@@ -12,6 +12,7 @@ import pytest
 from api.geometry import make_step
 from eval.score import score
 from eval.suites import held_out
+from scripts.fresh_study import assemble
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
@@ -21,7 +22,7 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("folder", ["", "followup", "independent"])
+@pytest.mark.parametrize("folder", ["", "followup", "independent", "release-study"])
 def test_declared_comparison_uses_matched_measurements(folder):
     path = REPORTS / folder
     settings = read(path / "freeze.json")
@@ -51,6 +52,22 @@ def test_regenerate_synthetic_inputs_and_rescore_archives(folder, tmp_path):
     keys = tmp_path / "answers.jsonl"
     for file in (program, inputs, keys):
         assert sha256(file.read_bytes()).hexdigest() in declaration
+    assert_regenerated_scores(directory, inputs, keys)
+
+
+def test_rescore_release_study(tmp_path):
+    directory = REPORTS / "release-study"
+    for note in directory.glob("notes-*.json"):
+        shutil.copyfile(note, tmp_path / note.name)
+    assemble(tmp_path)
+    inputs, keys = tmp_path / "inputs.jsonl", tmp_path / "answers.jsonl"
+    declaration = (ROOT / "docs/study.md").read_text(encoding="utf-8")
+    for file in (inputs, keys):
+        assert sha256(file.read_bytes()).hexdigest() in declaration
+    assert_regenerated_scores(directory, inputs, keys)
+
+
+def assert_regenerated_scores(directory, inputs, keys):
     samples, labels = held_out(inputs, keys)
     expected = []
     for case in samples:
