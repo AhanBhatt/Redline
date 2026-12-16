@@ -1,1 +1,66 @@
-<title>Redline</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fafaf8">
+<title>Redline · Revision review</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="mark.svg" alt="">Redline</div>
+  <span class="context">Revision review</span>
+  <nav>
+    <button id="history" title="History"><i data-icon="history"></i><span>History</span></button>
+    <button id="export" title="Export report" disabled><i data-icon="export"></i><span>Export</span></button>
+    <button id="new" class="dark"><i data-icon="plus"></i>New review</button>
+  </nav>
+</header>
+<main>
+  <section id="desk" aria-label="Model comparison">
+    <div class="top">
+      <div><button id="part" aria-label="Choose example"></button><div id="meta"></div></div>
+      <div class="group" id="modes" aria-label="Display mode">
+        <button data-mode="A">Original</button><button data-mode="B">Revised</button>
+        <button data-mode="changes" aria-pressed="true"><i data-icon="layers"></i>Changes</button>
+      </div>
+    </div>
+    <div id="scene">
+      <canvas id="solid" tabindex="0" aria-label="3D comparison. Drag or use arrow keys to orbit. Use plus and minus to zoom and Home to reset."></canvas>
+      <svg id="overlay" aria-hidden="true"></svg>
+      <div id="markers"></div>
+      <div id="divider" hidden><b>‹ ›</b></div>
+      <div id="message" hidden></div>
+    </div>
+    <div class="bottom">
+      <svg id="axes" viewBox="-45 -45 90 90" aria-label="Coordinate axes"></svg>
+      <div class="group" id="tools">
+        <button data-tool="reset" title="Reset view (Home)" aria-label="Reset view"><i data-icon="cube"></i></button>
+        <button data-tool="top" title="Top view" aria-label="Top view"><i data-icon="top"></i></button>
+        <button data-tool="fit" title="Frame selection" aria-label="Frame selection"><i data-icon="fit"></i></button>
+        <span></span>
+        <button data-tool="minus" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+        <button data-tool="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+        <span></span>
+        <button data-tool="section" aria-pressed="false" title="Section through selected center"><i data-icon="section"></i>Section</button>
+      </div>
+      <div id="scale"></div>
+    </div>
+    <div class="strip">
+      <div class="legend"><span>Original</span><span>Revised</span></div>
+      <label class="scrub">A<input type="range" min="0" max="100" value="0" id="scrub" aria-label="Scrub comparison"><span id="rev">B</span></label>
+      <button id="help" title="Viewer controls"><i data-icon="mouse"></i>Drag to orbit</button>
+    </div>
+  </section>
+  <aside>
+    <div id="rail"></div>
+    <div id="action"></div>
+  </aside>
+</main>
+<dialog id="modal" aria-labelledby="heading"></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
