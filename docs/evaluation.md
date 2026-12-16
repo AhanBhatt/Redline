@@ -32,7 +32,7 @@ Both offline methods measured 144/144 development and 60/60 supported stress pai
 1. An [original-only measurement cache](../reports/dev-rules-original.json) had 120 hits across 144 development pairs. Warm geometry p50/p95 fell from 4.638/4.890 to 2.364/4.677 ms. [Caching both versions](../reports/dev-rules-both.json) had 162 hits and took 2.365/4.700 ms. Decisions were identical. The repeated originals make this an unusually favorable workload. Both caches remain experimental and live only in the harness.
 2. Routing explicit notes through rules before inference reduced model calls from 48 to 8 on validation. The median fell from 2,033 to 4.9 ms, but the p95 stayed above five seconds. Rules alone achieved equal accuracy and lower tail latency on this set. Keep them available offline.
 
-The [CLI trial](../reports/comparison.json) completed 24/24 correct Redline runs with a cold-process p50/p95 of 192/205 ms. Both pinned competitor distributions were missing. Git fetches failed at DNS resolution, and the necessary external CAD runtimes were unavailable. There is no measured competitor accuracy or speed comparison.
+The [initial CLI trial](../reports/comparison.json) completed 24/24 correct Redline runs with a cold-process p50/p95 of 192/205 ms. The competitor runtimes were unavailable for that run. See the [matched Linux results](#matched-linux-results) below.
 
 All twelve reports above share source fingerprint `36c2730f834fcce5d41700f917e331687c5520b8d5cc9bee184755d9115abcab`. We regenerated each input, verified the hashes and checked that observed edit sets and case order matched across methods per suite. Validation input digest `20fc84a2a11cefd9dcdf41d09debe83911e3ded708166418d397541fcc6e203a` identifies the full 48-pair trial. These timings predate stricter STEP header, unit and product-link checks.
 
@@ -90,3 +90,17 @@ python -m eval.compare --repeats 3 --out local/competitors.json
 ```
 
 [CADProps](https://www.cadprops.com/tools/compare-cad-files/) identifies its linked comparison pair as an original housing and a revision with one enlarged mounting hole. The [geometry notes](geometry.md#solid-comparison-outside-the-feature-matrix) record Redline's independent Open CASCADE result and input hashes. This example is separate from the synthetic scores. [Product research](design.md) describes workflow references.
+
+### Matched Linux results
+
+Eight compatible STEP pairs ran three times each at `06c1d2b`. Each tool received identical bytes. All 72 processes completed with readable reports. The timed task ends after the runner reads the required output. The trial does not measure equivalent rendering, CAD kernels in isolation or language reconciliation. [Hosted job](https://github.com/AhanBhatt/Redline/actions/runs/49790709864) · [Raw trials](../reports/comparison-linux.json) · [Python packages](../reports/comparison-linux-python.txt) · [System packages](../reports/comparison-linux-system.txt)
+
+| Tool | Correct /24 | Coverage | Failed /24 | p50 ms | p95 ms |
+|---|---:|---:|---:|---:|---:|
+| Redline | 24 | 24/24 | 0 | 68.43 | 73.67 |
+| CADelta | 24 | 24/24 | 0 | 926.71 | 1,057.56 |
+| caddiff | 21 | 24/24 | 0 | 413.81 | 15,155.05 |
+
+caddiff read the equal-volume exchange as unchanged in each trial. It correctly detected the small diameter change on this workload. CADelta matched Redline's decision accuracy. Redline's median command latency was lower. Required CAD output, visualization and startup contribute to the differences.
+
+The [Windows diagnostic](../reports/comparison-windows.json) also matched 24/24 for both Redline and CADelta. caddiff was installed there without a working FreeCAD backend, so its failed Windows executions supply no accuracy or timing comparison.

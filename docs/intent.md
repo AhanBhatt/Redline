@@ -7,7 +7,7 @@ The reader receives two inputs from the job. It sees the buyer’s note and the 
 | Mode | What it does |
 | --- | --- |
 | `rules` | Offline default. Requires an explicit instruction for every edited feature. Handles moves, additions, removals and diameters. |
-| `ollama` | Asks a local model to extract diameter edits and quote their evidence. Checks the complete note against the original inventory and the model output. |
+| `ollama` | Asks a local model to extract edits from the note. Diameter requests use verbatim quotes. Explicit position changes, additions and removals use numbered source clauses. All edits are checked against the note and original inventory. |
 | `hybrid` | Uses rules for recognized instructions. Asks the local model about unresolved text. The reported provider tells you which path ran. |
 | `regex` | Narrow reference grammar for comparisons. Recognizes a single diameter change on H1–H5 and a few no-change instructions. Applies the same measurement and conflict checks. |
 
@@ -50,7 +50,7 @@ The probe opens a temporary journal and processes three fresh synthetic STEP pai
 
 ## Add an adapter
 
-1. Implement a fresh request using the equivalent of `_chat(PROMPT, Extraction, data)` in [predict.py](../api/predict.py). Pass only the original whitelisted inventory and note. The schema requires status and a list of IDs, literal quotations and positive target diameters.
+1. Implement a fresh request using the equivalent of `_chat(PROMPT, Extraction, data)` in [predict.py](../api/predict.py). Pass only the original whitelisted inventory and note. For explicit compound operations the reader uses `OperationExtraction`, which binds each typed edit to a numbered clause. The clause text comes from the same note.
 2. Validate the response with `Extraction.model_validate_json`, then use `_ground` to check content and coverage. Fail with `ValueError` on transport or schema errors. Surface an uncertain reading as an ambiguous intent.
 3. Register the provider in `parse`, the run schema, the CLI and the UI. Include the model revision in cache and evaluation settings. Keep `reconcile` independent of the model.
 4. Adapt the [isolation and malformed response tests](../tests/test_intent.py). Run a live probe against generated data before using the provider with engineering inputs.

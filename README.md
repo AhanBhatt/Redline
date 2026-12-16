@@ -83,13 +83,21 @@ An isolated worker reads trimmed planes, cylinders and edges before rendering. T
 | Up to 128 vertical circular through holes | Thread geometry, edge breakouts, competing matches or unexplained material |
 | Diameter changes, unique short moves, additions, removals, multiple edits | Arbitrary replacements, ambiguous correspondence, PMI or GD&T |
 
-The numerical gate is 0.001 mm. A specified diameter tolerance such as ±0.2 mm applies to its target independently. [Geometry checks and known limits](docs/geometry.md) include the profile residual calculation and optional Open CASCADE verification.
+The numerical gate is 0.001 mm. A specified diameter tolerance such as ±0.2 mm applies to its target independently. The optional Open CASCADE mode can also measure material added and removed on some single solids that require manual feature review. [Geometry checks and known limits](docs/geometry.md)
 
 ## What worked and what failed
 
 On the initial frozen set, the geometry reader recovered **48 of 48** observed edit sets. The hybrid reader issued **0 false passes out of 32**, accepted just **5 of 16** valid revisions and held **1 of 8** extra-change cases. The direct model judge correctly classified **32 of 48** revisions versus **15 of 48** for hybrid. The direct judge remains an evaluation control. In the latest separately authored set, hybrid got **9 of 48** decisions right and cleared **0 of 16** acceptable revisions. The direct judge got **34 of 48** right but passed one revision with an unauthorized change. Use short, explicit instructions and check the evidence.
 
-For example, an early rules reader saw a prohibition on enlarging H1 and an explicit instruction to preserve every diameter. It asked for clarification even though the supplier enlarged H1. That error appeared on four stress designs. The corrected reader passed the same cases on replay. The [three frozen comparisons](docs/results.md) separate new samples from regression checks and include failures, timings and raw outputs. CADelta and caddiff remain untested here.
+An early rules reader asked for clarification when the note explicitly prohibited the supplier’s H1 enlargement. That error appeared on four stress designs. The corrected reader got all four right on replay. [AI comparisons and raw results](docs/results.md)
+
+| Geometry CLI on the same eight pairs | Correct trials | p50 | p95 |
+|---|---:|---:|---:|
+| Redline | 24/24 | 68 ms | 74 ms |
+| CADelta | 24/24 | 927 ms | 1,058 ms |
+| caddiff | 21/24 | 414 ms | 15,155 ms |
+
+All trials completed. caddiff missed the equal-volume hole exchange on all three repeats. The numbers include CLI startup and required outputs on the same Linux runner. CADelta writes a colored STEP and caddiff generates a FreeCAD report. Redline writes JSON. [Comparison protocol and data](docs/evaluation.md#matched-linux-results)
 
 This is a single-user local application. It has no authenticated identity, tamper-proof journal or live supplier integration. Files and review history remain in plaintext under `local/` by default. Verify the feature IDs, request and datum before taking action.
 

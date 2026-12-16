@@ -1,0 +1,620 @@
+{
+  "pins": {
+    "cadelta": "05e3798ba6a1b5b0cd9e2b9e047d5dbb770444de",
+    "caddiff": "6a04141f3d8e0b86227820f99cf0147e2cc1197b"
+  },
+  "source_sha256": "e08b00ce62671bf499cb55ef944331b7812cc6b4ab8d85bb129b23b04177f6a8",
+  "seed": 173,
+  "inputs": [
+    {
+      "id": "3734f6f2cdf7",
+      "changed": true,
+      "sha256": [
+        "29dba791b9aed2f418ed1cc3ef8919ce9ed301f56ae0958ade28f2b8f7406434",
+        "bf182e8f8d1f57f24d7fb490a131f3cee6c622481667d95ac95a37038a477f0f"
+      ]
+    },
+    {
+      "id": "5d7a2ffce724",
+      "changed": true,
+      "sha256": [
+        "90e08c8476e5049bbc482beef4ef6f95627b9a305e49855502fed96ee61c7e99",
+        "ef8633ee681de461268df12a5a684f35bd3a7bb857ccbf3a2f0273194e3c73f4"
+      ]
+    },
+    {
+      "id": "d32f36e6cea8",
+      "changed": false,
+      "sha256": [
+        "74df4c2512256ad1ad9c30fbd84c2e3f71441867991dc5aedd91b85dcf79d657",
+        "74df4c2512256ad1ad9c30fbd84c2e3f71441867991dc5aedd91b85dcf79d657"
+      ]
+    },
+    {
+      "id": "c4d6116db3ec",
+      "changed": false,
+      "sha256": [
+        "7ded3e5a6607964e3023a9d31dba97c97b575de3057361d249e24fd0ce9c9be6",
+        "7ded3e5a6607964e3023a9d31dba97c97b575de3057361d249e24fd0ce9c9be6"
+      ]
+    },
+    {
+      "id": "plate-0-exchange",
+      "changed": true,
+      "sha256": [
+        "359d297ee724f82db8615ee6aab77fee6976cd621bede1ec5f48838184a86b13",
+        "8ac23a3f6bd790b214de4b0f309cc082eff3932c907098234b17394c2f2cd9c1"
+      ]
+    },
+    {
+      "id": "plate-0-small",
+      "changed": true,
+      "sha256": [
+        "359d297ee724f82db8615ee6aab77fee6976cd621bede1ec5f48838184a86b13",
+        "1c9b8875f05e94da6c0c89e034f82f8969d83bb2d4e25c562000a4b2b36decc2"
+      ]
+    },
+    {
+      "id": "plate-0-reexport",
+      "changed": false,
+      "sha256": [
+        "359d297ee724f82db8615ee6aab77fee6976cd621bede1ec5f48838184a86b13",
+        "2cd13d06b364f72427cd1b5031717806eb6bb10f477b8938ac1a33d702bd125e"
+      ]
+    },
+    {
+      "id": "plate-0-renumber",
+      "changed": false,
+      "sha256": [
+        "359d297ee724f82db8615ee6aab77fee6976cd621bede1ec5f48838184a86b13",
+        "867c044ef24e8c1b6a3a2abafbbcf586ebbf534d7c1dff188f7856c8864bcda3"
+      ]
+    }
+  ],
+  "kernel": "analytic",
+  "tools": {
+    "redline": {
+      "trials": [
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 88.269
+        },
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 71.86
+        },
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 70.067
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 70.708
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 67.577
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 68.271
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 66.573
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 68.142
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 68.096
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 67.57
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 67.922
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 68.895
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 67.366
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 68.164
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 68.004
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 68.428
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 68.721
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 68.569
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 70.709
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 73.671
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 70.615
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 68.837
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 68.133
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 70.011
+        }
+      ],
+      "n": 24,
+      "failed": 0,
+      "coverage": 1.0,
+      "correct": 24,
+      "cold_cli": {
+        "n": 24,
+        "p50_ms": 68.428,
+        "p95_ms": 73.671
+      }
+    },
+    "cadelta": {
+      "trials": [
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 1110.201
+        },
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 931.11
+        },
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 957.002
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 993.377
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 904.136
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 992.18
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 893.855
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 879.892
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 896.195
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 912.338
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 897.039
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 928.167
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 899.443
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 890.604
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 888.014
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 951.064
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 918.88
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 926.71
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 1000.444
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 1057.556
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 915.676
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 958.409
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 970.331
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 940.242
+        }
+      ],
+      "n": 24,
+      "failed": 0,
+      "coverage": 1.0,
+      "correct": 24,
+      "cold_cli": {
+        "n": 24,
+        "p50_ms": 926.71,
+        "p95_ms": 1057.556
+      }
+    },
+    "caddiff": {
+      "trials": [
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 19776.593
+        },
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 15052.234
+        },
+        {
+          "id": "3734f6f2cdf7",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 15051.001
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 15155.052
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 15152.068
+        },
+        {
+          "id": "5d7a2ffce724",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 15101.325
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 412.591
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 412.348
+        },
+        {
+          "id": "d32f36e6cea8",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 412.261
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 413.813
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 412.248
+        },
+        {
+          "id": "c4d6116db3ec",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 412.206
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 0,
+          "correct": false,
+          "changed": false,
+          "ms": 412.39
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 1,
+          "correct": false,
+          "changed": false,
+          "ms": 412.745
+        },
+        {
+          "id": "plate-0-exchange",
+          "repeat": 2,
+          "correct": false,
+          "changed": false,
+          "ms": 412.785
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 0,
+          "correct": true,
+          "changed": true,
+          "ms": 15153.31
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 1,
+          "correct": true,
+          "changed": true,
+          "ms": 15151.444
+        },
+        {
+          "id": "plate-0-small",
+          "repeat": 2,
+          "correct": true,
+          "changed": true,
+          "ms": 15154.37
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 412.812
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 432.573
+        },
+        {
+          "id": "plate-0-reexport",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 431.558
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 0,
+          "correct": true,
+          "changed": false,
+          "ms": 412.495
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 1,
+          "correct": true,
+          "changed": false,
+          "ms": 413.96
+        },
+        {
+          "id": "plate-0-renumber",
+          "repeat": 2,
+          "correct": true,
+          "changed": false,
+          "ms": 413.415
+        }
+      ],
+      "n": 24,
+      "failed": 0,
+      "coverage": 1.0,
+      "correct": 21,
+      "cold_cli": {
+        "n": 24,
+        "p50_ms": 413.813,
+        "p95_ms": 15155.052
+      }
+    }
+  }
+}
